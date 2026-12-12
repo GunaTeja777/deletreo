@@ -1,9 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { theme } from '@/theme';
+
+const CIRCLE_SIZE = 48;
+const ROW_PADDING = 8;
 
 const TAB_ICONS: Record<
   string,
@@ -17,11 +26,53 @@ const TAB_ICONS: Record<
 type CustomTabBarProps = Parameters<NonNullable<Parameters<typeof Tabs>[0]['tabBar']>>[0];
 
 function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProps) {
+  const [rowWidth, setRowWidth] = useState(0);
+  const translateX = useSharedValue(0);
+  const hasMeasured = useSharedValue(false);
+
   const bottomOffset = Math.max(insets.bottom, Platform.select({ ios: 16, default: 14 }));
   const useNativeGlass = isLiquidGlassAvailable();
+  const tabCount = state.routes.length;
+  const tabWidth = rowWidth > 0 ? rowWidth / tabCount : 0;
+
+  useEffect(() => {
+    if (tabWidth <= 0) return;
+
+    const targetX = ROW_PADDING + state.index * tabWidth + (tabWidth - CIRCLE_SIZE) / 2;
+
+    if (!hasMeasured.value) {
+      // Snap cleanly on initial render without an awkward entrance slide.
+      translateX.value = targetX;
+      hasMeasured.value = true;
+    } else {
+      translateX.value = withSpring(targetX, {
+        damping: 20,
+        stiffness: 220,
+        mass: 0.7,
+      });
+    }
+  }, [state.index, tabWidth, translateX, hasMeasured]);
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: translateX.value }],
+  }));
 
   const innerContent = (
-    <View style={styles.row}>
+    <View
+      style={styles.row}
+      onLayout={(event) => {
+        const inner = event.nativeEvent.layout.width - ROW_PADDING * 2;
+        if (inner > 0 && inner !== rowWidth) {
+          setRowWidth(inner);
+        }
+      }}>
+      {rowWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.slidingCircle, indicatorStyle]}
+        />
+      ) : null}
+
       {state.routes.map((route, index) => {
         const isFocused = state.index === index;
         const iconConfig = TAB_ICONS[route.name] ?? TAB_ICONS.index;
@@ -45,13 +96,11 @@ function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProp
             accessibilityState={{ selected: isFocused }}
             onPress={onPress}
             style={styles.tabButton}>
-            <View style={[styles.activeBubble, isFocused && styles.activeBubbleOn]}>
-              <Ionicons
-                name={isFocused ? iconConfig.active : iconConfig.inactive}
-                size={23}
-                color={isFocused ? theme.colors.white : theme.colors.muted}
-              />
-            </View>
+            <Ionicons
+              name={isFocused ? iconConfig.active : iconConfig.inactive}
+              size={22}
+              color={isFocused ? theme.colors.white : theme.colors.muted}
+            />
           </Pressable>
         );
       })}
@@ -125,25 +174,23 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingHorizontal: 8,
+    paddingHorizontal: ROW_PADDING,
+  },
+  slidingCircle: {
+    position: 'absolute',
+    left: 0,
+    width: CIRCLE_SIZE,
+    height: CIRCLE_SIZE,
+    borderRadius: CIRCLE_SIZE / 2,
+    backgroundColor: theme.colors.glassActivePill,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderTopColor: theme.colors.glassHighlight,
   },
   tabButton: {
     flex: 1,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  activeBubble: {
-    width: 62,
-    height: 46,
-    borderRadius: theme.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  activeBubbleOn: {
-    backgroundColor: theme.colors.glassActivePill,
-    borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
   },
 });
