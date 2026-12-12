@@ -1,56 +1,60 @@
-# Welcome to your Expo app 👋
+# SpellWise
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A clean, light blue and white React Native spelling helper built with Expo SDK 58 and the Gemini REST API.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Home:** Type any misspelled or phone-typed word to get the corrected spelling, animated syllable breakdown (`pro · cras · ti · na · tion`), meaning, example sentence, memory tip, **Copy**, **Speak**, and a green **Correct spelling** badge when it is already right.
+- **History:** Saves up to 200 checked words locally in `AsyncStorage` with search, **All / My Words** segmented filter, star toggle, swipe or tap to delete, full detail modal, and **Clear all** confirmation.
+- **Profile:** Stores your Gemini API key securely on-device using `expo-secure-store` (`gemini_api_key`), lets you pick between `gemini-3.5-flash-lite` (default) and `gemini-3.7-flash`, and includes a live **Test key** button.
 
-   ```bash
-   npm install
-   ```
+## Setup
 
-2. Start the app
+### Requirements
+- Node.js `22.13` or higher (tested with `v24.18.1`)
+- Expo Go on iOS or Android (recommended because `expo-secure-store` requires a native device build)
+- A free Gemini API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### Run locally
 ```bash
-npm run reset-project
+cd spellwise
+npx expo install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Open the QR code in Expo Go, go to the **Profile** tab, paste your Gemini API key, tap **Save**, and press **Test key**.
 
-### Other setup steps
+### Checks
+```bash
+npx tsc --noEmit
+npx expo-doctor
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Build Android APK (EAS)
+```bash
+npx eas-cli login
+npx eas-cli build -p android --profile preview
+```
 
-## Learn more
+## Exact Versions Used
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Package | Version |
+| --- | --- |
+| Node.js | `v24.18.1` |
+| `expo` | `~58.1.3` |
+| `react-native` | `0.88.2` |
+| `react` | `19.3.0` |
+| `typescript` | `~6.0.3` |
+| `expo-router` | `~58.1.0` |
+| `expo-secure-store` | `~58.0.4` |
+| `expo-clipboard` | `~58.0.4` |
+| `expo-speech` | `~58.0.4` |
+| `expo-haptics` | `~58.0.8` |
+| `expo-font` | `~58.0.12` |
+| `@expo-google-fonts/inter` | `^0.4.3` |
+| `@react-native-async-storage/async-storage` | `2.2.0` |
+| `react-native-reanimated` | `4.7.1` |
+| `react-native-gesture-handler` | `~3.3.0` |
+| `react-native-safe-area-context` | `~5.11.1` |
+| `react-native-screens` | `~4.31.0` |
+| `@expo/vector-icons` | `^15.0.2` |
