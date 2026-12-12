@@ -17,7 +17,7 @@ A clean, light blue and white React Native spelling helper built with Expo SDK 5
 
 ### Run locally
 ```bash
-cd spellwise
+cd deletreo
 npx expo install
 npx expo start
 ```
