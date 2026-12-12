@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { theme } from '@/theme';
 
@@ -6,6 +8,7 @@ export interface SyllableChipsProps {
   syllables: string[];
   activeIndex?: number;
   onPressChip?: (syllable: string, index: number) => void;
+  showDots?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -13,6 +16,7 @@ export function SyllableChips({
   syllables,
   activeIndex,
   onPressChip,
+  showDots = false,
   style,
 }: SyllableChipsProps) {
   return (
@@ -21,30 +25,37 @@ export function SyllableChips({
         const isActive = index === activeIndex;
         const isInteractive = typeof onPressChip === 'function';
 
-        if (isInteractive) {
-          return (
-            <Pressable
-              key={`${syllable}-${index}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Syllable ${syllable}`}
-              accessibilityState={{ selected: isActive }}
-              onPress={() => onPressChip(syllable, index)}
-              style={[styles.chip, isActive && styles.activeChip]}>
-              <Text style={[styles.chipText, isActive && styles.activeChipText]}>
-                {syllable}
-              </Text>
-            </Pressable>
-          );
-        }
-
-        return (
-          <View
-            key={`${syllable}-${index}`}
+        const chipContent = isInteractive ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Syllable ${syllable}`}
+            accessibilityState={{ selected: isActive }}
+            onPress={() => onPressChip(syllable, index)}
             style={[styles.chip, isActive && styles.activeChip]}>
             <Text style={[styles.chipText, isActive && styles.activeChipText]}>
               {syllable}
             </Text>
+          </Pressable>
+        ) : (
+          <View style={[styles.chip, isActive && styles.activeChip]}>
+            <Text style={[styles.chipText, isActive && styles.activeChipText]}>
+              {syllable}
+            </Text>
           </View>
+        );
+
+        return (
+          <Fragment key={`${syllable}-${index}`}>
+            <Animated.View
+              entering={FadeInDown.delay(index * 60).duration(260).springify()}>
+              {chipContent}
+            </Animated.View>
+            {showDots && index < syllables.length - 1 ? (
+              <Text style={styles.dot} accessible={false}>
+                ·
+              </Text>
+            ) : null}
+          </Fragment>
         );
       })}
     </View>
@@ -55,6 +66,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: theme.spacing.sm,
   },
   chip: {
@@ -77,5 +89,11 @@ const styles = StyleSheet.create({
   },
   activeChipText: {
     color: theme.colors.surface,
+  },
+  dot: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 18,
+    lineHeight: 20,
+    color: theme.colors.muted,
   },
 });
