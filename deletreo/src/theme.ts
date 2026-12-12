@@ -1,14 +1,30 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
-  primary: '#2563EB',
-  primaryDark: '#1E40AF',
-  background: '#F5F9FF',
-  surface: '#FFFFFF',
-  text: '#0F172A',
-  muted: '#64748B',
-  border: '#DBEAFE',
-  error: '#DC2626',
+  // Core surfaces (dark charcoal + electric lime + crisp white)
+  background: '#141517',
+  surface: '#1F2124',
+  surfaceElevated: '#272A2F',
+  lime: '#D4FF00',
+  limeMuted: '#C2EB00',
+  white: '#FFFFFF',
+
+  // Primary semantic alias (electric lime accent)
+  primary: '#D4FF00',
+  primaryDark: '#141517',
+
+  // Text colors
+  text: '#FFFFFF',
+  muted: '#9CA3AF',
+  textOnLight: '#141517',
+  mutedOnLight: '#4B5563',
+
+  // Borders
+  border: '#2E3136',
+  borderLight: 'rgba(20, 21, 23, 0.12)',
+
+  // Status
+  error: '#EF4444',
   success: '#16A34A',
 } as const;
 
@@ -29,52 +45,58 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  md: 12,
-  lg: 20,
+  sm: 12,
+  md: 16,
+  lg: 24,
+  xl: 28,
+  pill: 999,
 } as const;
 
 export const shadows = {
   soft: Platform.select<ViewStyle>({
     ios: {
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.08,
-      shadowRadius: 16,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.28,
+      shadowRadius: 18,
     },
     android: {
-      elevation: 4,
-      shadowColor: colors.primary,
+      elevation: 6,
+      shadowColor: '#000000',
     },
     web: {
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.08,
-      shadowRadius: 16,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.28,
+      shadowRadius: 18,
     },
     default: {},
   }) ?? {},
   tabBar: Platform.select<ViewStyle>({
     ios: {
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 18,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.35,
+      shadowRadius: 20,
     },
     android: {
-      elevation: 10,
-      shadowColor: colors.primary,
+      elevation: 12,
+      shadowColor: '#000000',
     },
     web: {
-      shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 18,
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.35,
+      shadowRadius: 20,
     },
     default: {},
   }) ?? {},
 } as const;
 
-export const typography: Record<'title' | 'heading' | 'subheading' | 'body' | 'label' | 'caption', TextStyle> = {
+export const typography: Record<
+  'title' | 'heading' | 'subheading' | 'body' | 'label' | 'caption',
+  TextStyle
+> = {
   title: {
     fontFamily: fonts.bold,
     fontSize: 28,
