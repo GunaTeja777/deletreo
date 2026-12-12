@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
-    paddingBottom: theme.spacing.xxl,
+    paddingBottom: 108,
     gap: theme.spacing.xl,
   },
   brandHeader: {
@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   },
   toast: {
     position: 'absolute',
-    bottom: theme.spacing.xl,
+    bottom: 98,
     alignSelf: 'center',
     backgroundColor: theme.colors.cream,
     paddingHorizontal: theme.spacing.lg,

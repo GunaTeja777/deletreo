@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
-    paddingBottom: theme.spacing.xxl,
+    paddingBottom: 108,
     gap: theme.spacing.xl,
   },
   keyCard: {

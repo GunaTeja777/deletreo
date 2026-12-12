@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
-    paddingBottom: theme.spacing.xxl,
+    paddingBottom: 108,
   },
   headerBlock: {
     gap: theme.spacing.md,

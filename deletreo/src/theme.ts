@@ -28,6 +28,12 @@ export const colors = {
   border: '#26262E',
   borderStrong: '#383842',
 
+  // Frosted glass tokens
+  glassFill: 'rgba(28, 28, 34, 0.78)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  glassHighlight: 'rgba(255, 255, 255, 0.28)',
+  glassActivePill: 'rgba(255, 255, 255, 0.14)',
+
   // Status
   error: '#FF5C5C',
   success: '#60A5FA',
