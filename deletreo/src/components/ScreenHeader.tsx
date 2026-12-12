@@ -27,17 +27,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: theme.spacing.xl,
+    marginBottom: theme.spacing.lg,
   },
   textBlock: {
     flex: 1,
   },
   title: {
     ...theme.typography.title,
+    letterSpacing: -0.5,
   },
   subtitle: {
-    ...theme.typography.body,
-    color: theme.colors.muted,
+    ...theme.typography.caption,
     marginTop: theme.spacing.xs,
   },
   right: {

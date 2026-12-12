@@ -23,7 +23,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'ghost' | 'dark' | 'white';
   disabled?: boolean;
   loading?: boolean;
   leftIcon?: ReactNode;
@@ -45,7 +45,6 @@ export function Button({
 }: ButtonProps) {
   const scale = useSharedValue(1);
   const isDisabled = disabled || loading;
-  const isPrimary = variant === 'primary';
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -62,11 +61,16 @@ export function Button({
   const handlePress = () => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(
-        isPrimary ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light,
+        variant === 'primary' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light,
       ).catch(() => {});
     }
     onPress();
   };
+
+  const spinnerColor =
+    variant === 'primary' || variant === 'white'
+      ? theme.colors.textOnLight
+      : theme.colors.text;
 
   return (
     <AnimatedPressable
@@ -79,21 +83,26 @@ export function Button({
       onPressOut={handlePressOut}
       style={[
         styles.base,
-        isPrimary ? styles.primary : styles.ghost,
+        variant === 'primary' && styles.primary,
+        variant === 'dark' && styles.dark,
+        variant === 'white' && styles.white,
+        variant === 'ghost' && styles.ghost,
         fullWidth && styles.fullWidth,
         isDisabled && styles.disabled,
         animatedStyle,
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={isPrimary ? theme.colors.surface : theme.colors.primary}
-        />
+        <ActivityIndicator size="small" color={spinnerColor} />
       ) : (
         <View style={styles.content}>
           {leftIcon ? <View style={styles.icon}>{leftIcon}</View> : null}
-          <Text style={[styles.label, isPrimary ? styles.primaryLabel : styles.ghostLabel]}>
+          <Text
+            style={[
+              styles.label,
+              (variant === 'primary' || variant === 'white') && styles.labelDark,
+              (variant === 'dark' || variant === 'ghost') && styles.labelLight,
+            ]}>
             {title}
           </Text>
         </View>
@@ -104,19 +113,24 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 48,
+    minHeight: 50,
     paddingHorizontal: theme.spacing.xl,
     paddingVertical: theme.spacing.md,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primary: {
-    backgroundColor: theme.colors.primary,
-    ...theme.shadows.soft,
+    backgroundColor: theme.colors.lime,
+  },
+  dark: {
+    backgroundColor: theme.colors.background,
+  },
+  white: {
+    backgroundColor: theme.colors.white,
   },
   ghost: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -124,7 +138,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   disabled: {
-    opacity: 0.55,
+    opacity: 0.45,
   },
   content: {
     flexDirection: 'row',
@@ -139,10 +153,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
   },
-  primaryLabel: {
-    color: theme.colors.surface,
+  labelDark: {
+    color: theme.colors.textOnLight,
   },
-  ghostLabel: {
-    color: theme.colors.primaryDark,
+  labelLight: {
+    color: theme.colors.text,
   },
 });

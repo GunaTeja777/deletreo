@@ -5,13 +5,22 @@ import { theme } from '@/theme';
 
 export interface CardProps {
   children: ReactNode;
+  variant?: 'dark' | 'lime' | 'white';
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
 }
 
-export function Card({ children, style, padded = true }: CardProps) {
+export function Card({ children, variant = 'dark', style, padded = true }: CardProps) {
   return (
-    <View style={[styles.card, padded && styles.padded, style]}>
+    <View
+      style={[
+        styles.card,
+        variant === 'dark' && styles.dark,
+        variant === 'lime' && styles.lime,
+        variant === 'white' && styles.white,
+        padded && styles.padded,
+        style,
+      ]}>
       {children}
     </View>
   );
@@ -19,11 +28,18 @@ export function Card({ children, style, padded = true }: CardProps) {
 
 const styles = StyleSheet.create({
   card: {
+    borderRadius: theme.radius.xl,
+  },
+  dark: {
     backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    ...theme.shadows.soft,
+  },
+  lime: {
+    backgroundColor: theme.colors.lime,
+  },
+  white: {
+    backgroundColor: theme.colors.white,
   },
   padded: {
     padding: theme.spacing.lg,
