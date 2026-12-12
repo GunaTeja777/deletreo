@@ -363,7 +363,7 @@ export default function HistoryScreen() {
                     <Ionicons
                       name={copiedModal ? 'checkmark' : 'copy-outline'}
                       size={16}
-                      color={copiedModal ? theme.colors.lime : theme.colors.cream}
+                      color={copiedModal ? theme.colors.sky : theme.colors.cream}
                     />
                     <Text style={styles.pillActionLight}>
                       {copiedModal ? 'copied' : 'copy'}
@@ -377,12 +377,12 @@ export default function HistoryScreen() {
                     <Text style={styles.bentoBody}>{selectedItem.meaning}</Text>
                   </Card>
 
-                  <Card variant="mint">
+                  <Card variant="sky">
                     <Text style={styles.bentoLabel}>in a sentence</Text>
                     <Text style={styles.bentoQuote}>“{selectedItem.example}”</Text>
                   </Card>
 
-                  <Card variant="lime">
+                  <Card variant="cream">
                     <Text style={styles.bentoLabel}>memory hack</Text>
                     <Text style={styles.bentoTip}>{selectedItem.tip}</Text>
                   </Card>
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
-    paddingBottom: 112,
+    paddingBottom: theme.spacing.xxl,
   },
   headerBlock: {
     gap: theme.spacing.md,
@@ -431,8 +431,8 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.borderStrong,
   },
   filterPillAll: {
-    backgroundColor: theme.colors.lime,
-    borderColor: theme.colors.lime,
+    backgroundColor: theme.colors.cream,
+    borderColor: theme.colors.cream,
   },
   filterPillStarred: {
     backgroundColor: theme.colors.lavender,
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   modalStatusOk: {
-    color: theme.colors.mint,
+    color: theme.colors.sky,
   },
   modalStatusFix: {
     color: theme.colors.muted,

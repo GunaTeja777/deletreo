@@ -97,8 +97,8 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.borderStrong,
   },
   activeChip: {
-    backgroundColor: theme.colors.lime,
-    borderColor: theme.colors.lime,
+    backgroundColor: theme.colors.cobalt,
+    borderColor: theme.colors.cobalt,
   },
   chipText: {
     fontFamily: theme.fonts.semiBold,
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textOnLight,
   },
   activeChipText: {
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
   dot: {
     fontFamily: theme.fonts.bold,

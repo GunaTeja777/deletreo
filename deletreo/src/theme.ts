@@ -3,20 +3,19 @@ import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 export const colors = {
   // Core canvas & surfaces (ink dark + warm cream)
   background: '#0E0E10',
-  surface: '#18181B',
-  surfaceElevated: '#232329',
+  surface: '#16161A',
+  surfaceElevated: '#222228',
   cream: '#F6F4EE',
   white: '#FFFFFF',
 
-  // Gen-Z accent pops (used intentionally, not everywhere)
-  lime: '#D9FF00',
-  lavender: '#CFC3FF',
-  mint: '#B8F2E6',
+  // Gen-Z accent pops (zero green/lime — cobalt, lavender, sky, peach)
   cobalt: '#4F6BFF',
+  lavender: '#CFC3FF',
+  sky: '#C7E2FF',
   peach: '#FFAD96',
 
   // Semantic aliases
-  primary: '#D9FF00',
+  primary: '#4F6BFF',
   primaryDark: '#0E0E10',
 
   // Typography
@@ -26,12 +25,12 @@ export const colors = {
   mutedOnLight: '#52525B',
 
   // Hairline borders
-  border: '#2A2A32',
-  borderStrong: '#3A3A44',
+  border: '#26262E',
+  borderStrong: '#383842',
 
   // Status
   error: '#FF5C5C',
-  success: '#34D399',
+  success: '#60A5FA',
 } as const;
 
 export const fonts = {
@@ -64,37 +63,37 @@ export const shadows = {
     ios: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.32,
-      shadowRadius: 16,
+      shadowOpacity: 0.3,
+      shadowRadius: 14,
     },
     android: {
-      elevation: 6,
+      elevation: 5,
       shadowColor: '#000000',
     },
     web: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.32,
-      shadowRadius: 16,
+      shadowOpacity: 0.3,
+      shadowRadius: 14,
     },
     default: {},
   }) ?? {},
   tabBar: Platform.select<ViewStyle>({
     ios: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.45,
-      shadowRadius: 24,
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.25,
+      shadowRadius: 12,
     },
     android: {
-      elevation: 14,
+      elevation: 8,
       shadowColor: '#000000',
     },
     web: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.45,
-      shadowRadius: 24,
+      shadowOffset: { width: 0, height: -4 },
+      shadowOpacity: 0.25,
+      shadowRadius: 12,
     },
     default: {},
   }) ?? {},

@@ -219,9 +219,9 @@ export default function HomeScreen() {
               onPress={() => runCheck(input)}
               style={styles.submitBtn}>
               {loading ? (
-                <ActivityIndicator size="small" color={theme.colors.textOnLight} />
+                <ActivityIndicator size="small" color={theme.colors.cream} />
               ) : (
-                <Ionicons name="arrow-forward" size={20} color={theme.colors.textOnLight} />
+                <Ionicons name="arrow-forward" size={20} color={theme.colors.cream} />
               )}
             </Pressable>
           </View>
@@ -310,12 +310,12 @@ export default function HomeScreen() {
                   <Text style={styles.bentoBody}>{result.meaning}</Text>
                 </Card>
 
-                <Card variant="mint" style={styles.bentoCard}>
+                <Card variant="sky" style={styles.bentoCard}>
                   <Text style={styles.bentoLabel}>in a sentence</Text>
                   <Text style={styles.bentoQuote}>“{result.example}”</Text>
                 </Card>
 
-                <Card variant="lime" style={styles.bentoCard}>
+                <Card variant="cream" style={styles.bentoCard}>
                   <Text style={styles.bentoLabel}>memory hack</Text>
                   <Text style={styles.bentoTip}>{result.tip}</Text>
                 </Card>
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
-    paddingBottom: 112,
+    paddingBottom: theme.spacing.xxl,
     gap: theme.spacing.xl,
   },
   brandHeader: {
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.lime,
+    backgroundColor: theme.colors.cobalt,
   },
   countPillText: {
     fontFamily: theme.fonts.semiBold,
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.lime,
+    backgroundColor: theme.colors.cobalt,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xs,
   },
   statusCorrect: {
-    color: theme.colors.mint,
+    color: theme.colors.sky,
   },
   statusFixed: {
     color: theme.colors.muted,
@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   },
   toast: {
     position: 'absolute',
-    bottom: 100,
+    bottom: theme.spacing.xl,
     alignSelf: 'center',
     backgroundColor: theme.colors.cream,
     paddingHorizontal: theme.spacing.lg,

@@ -69,7 +69,7 @@ export function Button({
     onPress();
   };
 
-  const isLightSurface = variant === 'primary' || variant === 'cream';
+  const isLightSurface = variant === 'cream';
 
   return (
     <AnimatedPressable
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primary: {
-    backgroundColor: theme.colors.lime,
+    backgroundColor: theme.colors.cobalt,
   },
   cream: {
     backgroundColor: theme.colors.cream,

@@ -267,19 +267,19 @@ export default function ProfileScreen() {
                     onPress={() => handleSelectModel(model)}
                     style={[
                       styles.modelPill,
-                      isSelected && (isDefault ? styles.modelLime : styles.modelLavender),
+                      isSelected && (isDefault ? styles.modelCobalt : styles.modelLavender),
                     ]}>
                     <Text
                       style={[
                         styles.modelText,
-                        isSelected && styles.modelTextActive,
+                        isSelected && (isDefault ? styles.modelTextCobalt : styles.modelTextActive),
                       ]}>
                       {model}
                     </Text>
                     <Text
                       style={[
                         styles.modelSub,
-                        isSelected && styles.modelSubActive,
+                        isSelected && (isDefault ? styles.modelSubCobalt : styles.modelSubActive),
                       ]}>
                       {isDefault ? 'default · fast' : 'deeper'}
                     </Text>
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.md,
-    paddingBottom: 112,
+    paddingBottom: theme.spacing.xxl,
     gap: theme.spacing.xl,
   },
   keyCard: {
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.white,
   },
   dotBadgeSaved: {
-    backgroundColor: theme.colors.mint,
+    backgroundColor: theme.colors.sky,
   },
   statusDot: {
     width: 7,
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
     color: theme.colors.error,
   },
   fbSuccessDark: {
-    color: theme.colors.mint,
+    color: theme.colors.sky,
   },
   fbErrorDark: {
     color: theme.colors.peach,
@@ -458,9 +458,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.borderStrong,
   },
-  modelLime: {
-    backgroundColor: theme.colors.lime,
-    borderColor: theme.colors.lime,
+  modelCobalt: {
+    backgroundColor: theme.colors.cobalt,
+    borderColor: theme.colors.cobalt,
   },
   modelLavender: {
     backgroundColor: theme.colors.lavender,
@@ -471,6 +471,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: theme.colors.cream,
   },
+  modelTextCobalt: {
+    color: theme.colors.cream,
+  },
   modelTextActive: {
     color: theme.colors.textOnLight,
   },
@@ -479,6 +482,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: theme.colors.muted,
     marginTop: 2,
+  },
+  modelSubCobalt: {
+    color: theme.colors.sky,
   },
   modelSubActive: {
     color: theme.colors.mutedOnLight,
