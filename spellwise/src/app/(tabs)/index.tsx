@@ -27,6 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, ScreenHeader, SyllableChips } from '@/components';
 import { checkWord, type WordCheckResult } from '@/services/gemini';
+import { addHistoryItem } from '@/services/history';
 import { theme } from '@/theme';
 
 function LoadingSkeleton() {
@@ -108,6 +109,8 @@ export default function HomeScreen() {
       const checked = await checkWord(word);
       setResult(checked);
       setResultKey((prev) => prev + 1);
+      // Save to local history without blocking the UI if storage fails.
+      addHistoryItem(word, checked).catch(() => {});
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Something went wrong. Please try again.';
