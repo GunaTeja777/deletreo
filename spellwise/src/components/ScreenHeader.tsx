@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { theme } from '@/theme';
+
+export interface ScreenHeaderProps {
+  title: string;
+  subtitle?: string;
+  rightElement?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}
+
+export function ScreenHeader({ title, subtitle, rightElement, style }: ScreenHeaderProps) {
+  return (
+    <View style={[styles.container, style]}>
+      <View style={styles.textBlock}>
+        <Text style={styles.title}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
+      {rightElement ? <View style={styles.right}>{rightElement}</View> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.xl,
+  },
+  textBlock: {
+    flex: 1,
+  },
+  title: {
+    ...theme.typography.title,
+  },
+  subtitle: {
+    ...theme.typography.body,
+    color: theme.colors.muted,
+    marginTop: theme.spacing.xs,
+  },
+  right: {
+    marginLeft: theme.spacing.md,
+  },
+});

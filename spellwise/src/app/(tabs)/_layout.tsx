@@ -1,27 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { useColorScheme } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
-import { Colors, Fonts } from '@/constants/colors';
+import { theme } from '@/theme';
 
 export default function TabsLayout() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
     <Tabs
       screenOptions={{
-        headerShown: true,
-        headerStyle: { backgroundColor: colors.surface },
-        headerTitleStyle: { fontFamily: Fonts.semiBold, color: colors.text },
-        headerShadowVisible: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarLabelStyle: { fontFamily: Fonts.medium, fontSize: 12 },
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-        },
+        headerShown: false,
+        sceneStyle: { backgroundColor: theme.colors.background },
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.muted,
+        tabBarLabelStyle: styles.tabBarLabel,
+        tabBarItemStyle: styles.tabBarItem,
+        tabBarStyle: styles.tabBar,
       }}>
       <Tabs.Screen
         name="index"
@@ -31,7 +24,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'home' : 'home-outline'}
               size={size}
-              color={focused ? colors.primary : colors.textSecondary}
+              color={focused ? theme.colors.primary : theme.colors.muted}
             />
           ),
         }}
@@ -44,7 +37,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'time' : 'time-outline'}
               size={size}
-              color={focused ? colors.primary : colors.textSecondary}
+              color={focused ? theme.colors.primary : theme.colors.muted}
             />
           ),
         }}
@@ -57,7 +50,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'person' : 'person-outline'}
               size={size}
-              color={focused ? colors.primary : colors.textSecondary}
+              color={focused ? theme.colors.primary : theme.colors.muted}
             />
           ),
         }}
@@ -65,3 +58,25 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    backgroundColor: theme.colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    borderTopLeftRadius: theme.radius.lg,
+    borderTopRightRadius: theme.radius.lg,
+    height: Platform.select({ ios: 84, android: 68, default: 68 }),
+    paddingTop: theme.spacing.sm,
+    paddingBottom: Platform.select({ ios: theme.spacing.xl, android: theme.spacing.sm, default: theme.spacing.sm }),
+    ...theme.shadows.tabBar,
+  },
+  tabBarItem: {
+    paddingVertical: theme.spacing.xs,
+  },
+  tabBarLabel: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+});
