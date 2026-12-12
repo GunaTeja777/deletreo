@@ -287,7 +287,7 @@ export default function ProfileScreen() {
           <Card style={styles.card}>
             <Text style={styles.sectionTitle}>Model</Text>
             <Text style={styles.sectionSubtitle}>
-              Choose which Gemini model SpellWise uses.
+              Choose which Gemini model deletreo uses.
             </Text>
 
             <View style={styles.modelList}>

@@ -1,4 +1,4 @@
-# SpellWise
+# deletreo
 
 A clean, light blue and white React Native spelling helper built with Expo SDK 58 and the Gemini REST API.
 

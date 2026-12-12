@@ -171,7 +171,7 @@ export default function HomeScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <ScreenHeader
-            title="SpellWise"
+            title="deletreo"
             subtitle="Check any word and learn it syllable by syllable."
           />
 

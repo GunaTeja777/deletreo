@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "SpellWise",
-    "slug": "spellwise",
+    "name": "deletreo",
+    "slug": "deletreo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "spellwise",
+    "scheme": "deletreo",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.spellwise.app",
+      "package": "com.deletreo.app",
       "adaptiveIcon": {
         "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
