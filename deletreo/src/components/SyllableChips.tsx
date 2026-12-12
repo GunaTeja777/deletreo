@@ -9,7 +9,7 @@ export interface SyllableChipsProps {
   activeIndex?: number;
   onPressChip?: (syllable: string, index: number) => void;
   showDots?: boolean;
-  tone?: 'dark' | 'onLime';
+  tone?: 'dark' | 'light';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -21,7 +21,7 @@ export function SyllableChips({
   tone = 'dark',
   style,
 }: SyllableChipsProps) {
-  const isOnLime = tone === 'onLime';
+  const isLight = tone === 'light';
 
   return (
     <View style={[styles.row, style]}>
@@ -31,14 +31,14 @@ export function SyllableChips({
 
         const chipStyles = [
           styles.chip,
-          isOnLime ? styles.chipOnLime : styles.chipDark,
-          isActive && (isOnLime ? styles.activeChipOnLime : styles.activeChipDark),
+          isLight ? styles.chipLight : styles.chipDark,
+          isActive && styles.activeChip,
         ];
 
         const textStyles = [
           styles.chipText,
-          isOnLime ? styles.chipTextOnLime : styles.chipTextDark,
-          isActive && (isOnLime ? styles.activeChipTextOnLime : styles.activeChipTextDark),
+          isLight ? styles.chipTextLight : styles.chipTextDark,
+          isActive && styles.activeChipText,
         ];
 
         const chipContent = isInteractive ? (
@@ -59,13 +59,11 @@ export function SyllableChips({
         return (
           <Fragment key={`${syllable}-${index}`}>
             <Animated.View
-              entering={FadeInDown.delay(index * 55).duration(240).springify()}>
+              entering={FadeInDown.delay(index * 45).duration(220).springify()}>
               {chipContent}
             </Animated.View>
             {showDots && index < syllables.length - 1 ? (
-              <Text
-                style={[styles.dot, isOnLime ? styles.dotOnLime : styles.dotDark]}
-                accessible={false}>
+              <Text style={[styles.dot, isLight ? styles.dotLight : styles.dotDark]} accessible={false}>
                 ·
               </Text>
             ) : null}
@@ -85,50 +83,47 @@ const styles = StyleSheet.create({
   },
   chip: {
     paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.pill,
+    paddingVertical: 7,
+    borderRadius: theme.radius.sm,
   },
   chipDark: {
     backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderStrong,
   },
-  chipOnLime: {
+  chipLight: {
     backgroundColor: theme.colors.white,
+    borderWidth: 1,
+    borderColor: theme.colors.borderStrong,
   },
-  activeChipDark: {
+  activeChip: {
     backgroundColor: theme.colors.lime,
     borderColor: theme.colors.lime,
-  },
-  activeChipOnLime: {
-    backgroundColor: theme.colors.background,
   },
   chipText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 15,
     lineHeight: 20,
+    letterSpacing: -0.2,
   },
   chipTextDark: {
-    color: theme.colors.text,
+    color: theme.colors.cream,
   },
-  chipTextOnLime: {
+  chipTextLight: {
     color: theme.colors.textOnLight,
   },
-  activeChipTextDark: {
+  activeChipText: {
     color: theme.colors.textOnLight,
-  },
-  activeChipTextOnLime: {
-    color: theme.colors.lime,
   },
   dot: {
     fontFamily: theme.fonts.bold,
-    fontSize: 18,
+    fontSize: 16,
     lineHeight: 20,
   },
   dotDark: {
     color: theme.colors.muted,
   },
-  dotOnLime: {
-    color: theme.colors.textOnLight,
+  dotLight: {
+    color: theme.colors.mutedOnLight,
   },
 });

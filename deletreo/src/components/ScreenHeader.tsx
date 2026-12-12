@@ -33,12 +33,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    ...theme.typography.title,
-    letterSpacing: -0.5,
+    fontFamily: theme.fonts.bold,
+    fontSize: 32,
+    lineHeight: 36,
+    letterSpacing: -1,
+    color: theme.colors.cream,
   },
   subtitle: {
     ...theme.typography.caption,
-    marginTop: theme.spacing.xs,
+    marginTop: 2,
   },
   right: {
     marginLeft: theme.spacing.md,

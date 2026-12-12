@@ -5,7 +5,7 @@ import { theme } from '@/theme';
 
 export interface CardProps {
   children: ReactNode;
-  variant?: 'dark' | 'lime' | 'white';
+  variant?: 'dark' | 'cream' | 'lavender' | 'mint' | 'lime' | 'peach';
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
 }
@@ -16,8 +16,11 @@ export function Card({ children, variant = 'dark', style, padded = true }: CardP
       style={[
         styles.card,
         variant === 'dark' && styles.dark,
+        variant === 'cream' && styles.cream,
+        variant === 'lavender' && styles.lavender,
+        variant === 'mint' && styles.mint,
         variant === 'lime' && styles.lime,
-        variant === 'white' && styles.white,
+        variant === 'peach' && styles.peach,
         padded && styles.padded,
         style,
       ]}>
@@ -28,18 +31,27 @@ export function Card({ children, variant = 'dark', style, padded = true }: CardP
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: theme.radius.xl,
+    borderRadius: theme.radius.lg,
   },
   dark: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
+  cream: {
+    backgroundColor: theme.colors.cream,
+  },
+  lavender: {
+    backgroundColor: theme.colors.lavender,
+  },
+  mint: {
+    backgroundColor: theme.colors.mint,
+  },
   lime: {
     backgroundColor: theme.colors.lime,
   },
-  white: {
-    backgroundColor: theme.colors.white,
+  peach: {
+    backgroundColor: theme.colors.peach,
   },
   padded: {
     padding: theme.spacing.lg,

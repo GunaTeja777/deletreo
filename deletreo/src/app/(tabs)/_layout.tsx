@@ -10,11 +10,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: theme.colors.background },
-        tabBarActiveTintColor: theme.colors.lime,
-        tabBarInactiveTintColor: theme.colors.muted,
-        tabBarShowLabel: true,
-        tabBarLabelStyle: styles.tabBarLabel,
-        tabBarItemStyle: styles.tabBarItem,
+        tabBarShowLabel: false,
         tabBarStyle: styles.tabBar,
       }}>
       <Tabs.Screen
@@ -22,10 +18,10 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ focused }) => (
-            <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+            <View style={[styles.dotWrap, focused && styles.dotWrapActive]}>
               <Ionicons
-                name={focused ? 'home' : 'home-outline'}
-                size={20}
+                name={focused ? 'sparkles' : 'sparkles-outline'}
+                size={22}
                 color={focused ? theme.colors.textOnLight : theme.colors.muted}
               />
             </View>
@@ -37,10 +33,10 @@ export default function TabsLayout() {
         options={{
           title: 'History',
           tabBarIcon: ({ focused }) => (
-            <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+            <View style={[styles.dotWrap, focused && styles.dotWrapActive]}>
               <Ionicons
-                name={focused ? 'time' : 'time-outline'}
-                size={20}
+                name={focused ? 'bookmarks' : 'bookmarks-outline'}
+                size={21}
                 color={focused ? theme.colors.textOnLight : theme.colors.muted}
               />
             </View>
@@ -52,10 +48,10 @@ export default function TabsLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ focused }) => (
-            <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+            <View style={[styles.dotWrap, focused && styles.dotWrapActive]}>
               <Ionicons
-                name={focused ? 'person' : 'person-outline'}
-                size={20}
+                name={focused ? 'options' : 'options-outline'}
+                size={22}
                 color={focused ? theme.colors.textOnLight : theme.colors.muted}
               />
             </View>
@@ -68,37 +64,27 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: theme.colors.surface,
+    position: 'absolute',
+    left: theme.spacing.xl,
+    right: theme.spacing.xl,
+    bottom: Platform.select({ ios: theme.spacing.xl, android: theme.spacing.lg, default: theme.spacing.lg }),
+    height: 64,
+    paddingBottom: 0,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-    borderTopLeftRadius: theme.radius.xl,
-    borderTopRightRadius: theme.radius.xl,
-    height: Platform.select({ ios: 88, android: 74, default: 74 }),
-    paddingTop: theme.spacing.sm,
-    paddingBottom: Platform.select({
-      ios: theme.spacing.xl,
-      android: theme.spacing.sm,
-      default: theme.spacing.sm,
-    }),
+    borderWidth: 1,
+    borderColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface,
     ...theme.shadows.tabBar,
   },
-  tabBarItem: {
-    paddingVertical: theme.spacing.xs,
-  },
-  iconPill: {
-    width: 44,
-    height: 30,
+  dotWrap: {
+    width: 52,
+    height: 44,
     borderRadius: theme.radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconPillActive: {
+  dotWrapActive: {
     backgroundColor: theme.colors.lime,
-  },
-  tabBarLabel: {
-    fontFamily: theme.fonts.medium,
-    fontSize: 11,
-    lineHeight: 14,
-    marginTop: 2,
   },
 });

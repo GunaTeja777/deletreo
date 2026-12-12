@@ -58,9 +58,7 @@ export default function ProfileScreen() {
         getSelectedModel(),
       ]);
 
-      if (!active) {
-        return;
-      }
+      if (!active) return;
 
       setSecureAvailable(available);
       setSelectedModelState(savedModel);
@@ -72,7 +70,6 @@ export default function ProfileScreen() {
     }
 
     loadSettings();
-
     return () => {
       active = false;
     };
@@ -83,7 +80,7 @@ export default function ProfileScreen() {
     setTestFeedback(null);
 
     if (!trimmed) {
-      setFeedback({ type: 'error', message: 'Please enter a Gemini API key before saving.' });
+      setFeedback({ type: 'error', message: 'paste a key first.' });
       return;
     }
 
@@ -94,11 +91,11 @@ export default function ProfileScreen() {
       setApiKeyInput(trimmed);
       setHasSavedKey(true);
       setShowKey(false);
-      setFeedback({ type: 'success', message: 'API key saved securely on this device.' });
+      setFeedback({ type: 'success', message: 'saved on this phone.' });
     } catch (error) {
       setFeedback({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Could not save the API key.',
+        message: error instanceof Error ? error.message : 'could not save key.',
       });
     } finally {
       setSaving(false);
@@ -114,11 +111,11 @@ export default function ProfileScreen() {
       setApiKeyInput('');
       setHasSavedKey(false);
       setShowKey(false);
-      setFeedback({ type: 'success', message: 'API key removed from this device.' });
+      setFeedback({ type: 'success', message: 'key removed.' });
     } catch (error) {
       setFeedback({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Could not remove the API key.',
+        message: error instanceof Error ? error.message : 'could not remove key.',
       });
     } finally {
       setRemoving(false);
@@ -131,7 +128,7 @@ export default function ProfileScreen() {
     try {
       await setSelectedModel(model);
     } catch {
-      setFeedback({ type: 'error', message: 'Could not save model preference.' });
+      setFeedback({ type: 'error', message: 'could not save model choice.' });
     }
   };
 
@@ -154,7 +151,7 @@ export default function ProfileScreen() {
     try {
       await Linking.openURL(API_KEY_HELP_URL);
     } catch {
-      setFeedback({ type: 'error', message: 'Could not open the browser link.' });
+      setFeedback({ type: 'error', message: 'could not open browser.' });
     }
   };
 
@@ -167,32 +164,24 @@ export default function ProfileScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <ScreenHeader
-            title="Profile"
-            subtitle="Manage your Gemini API key and model"
-          />
+          <ScreenHeader title="profile" />
 
-          <Card variant="lime" style={styles.heroCard}>
-            <View style={styles.cardHeaderRow}>
-              <Text style={styles.heroTitle}>Gemini API key</Text>
-              <View style={[styles.statusBadge, hasSavedKey ? styles.statusSaved : styles.statusEmpty]}>
-                <Text
-                  style={[
-                    styles.statusText,
-                    hasSavedKey ? styles.statusTextSaved : styles.statusTextEmpty,
-                  ]}>
-                  {hasSavedKey ? 'Saved' : 'Not set'}
+          {/* Cream keycard — feels tactile and real */}
+          <Card variant="cream" style={styles.keyCard}>
+            <View style={styles.cardTopRow}>
+              <Text style={styles.keyLabel}>Gemini API key</Text>
+              <View style={[styles.dotBadge, hasSavedKey && styles.dotBadgeSaved]}>
+                <View style={[styles.statusDot, hasSavedKey ? styles.dotOn : styles.dotOff]} />
+                <Text style={styles.dotBadgeText}>
+                  {hasSavedKey ? 'saved' : 'empty'}
                 </Text>
               </View>
             </View>
 
             {!secureAvailable ? (
-              <View style={styles.warnBox}>
-                <Ionicons name="alert-circle-outline" size={18} color={theme.colors.error} />
-                <Text style={styles.warnText}>
-                  Secure storage is unavailable in web preview. Use Expo Go on iOS or Android to save your key.
-                </Text>
-              </View>
+              <Text style={styles.warnInline}>
+                secure storage needs Expo Go on iOS or Android.
+              </Text>
             ) : null}
 
             <View style={styles.inputRow}>
@@ -200,7 +189,7 @@ export default function ProfileScreen() {
                 accessibilityLabel="Gemini API key"
                 autoCapitalize="none"
                 autoCorrect={false}
-                placeholder="Enter your Gemini API key"
+                placeholder="paste your key"
                 placeholderTextColor={theme.colors.mutedOnLight}
                 secureTextEntry={!showKey}
                 style={styles.input}
@@ -208,9 +197,7 @@ export default function ProfileScreen() {
                 value={apiKeyInput}
                 onChangeText={(text) => {
                   setApiKeyInput(text);
-                  if (feedback) {
-                    setFeedback(null);
-                  }
+                  if (feedback) setFeedback(null);
                 }}
               />
               <Pressable
@@ -218,80 +205,56 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 hitSlop={8}
                 onPress={() => setShowKey((prev) => !prev)}
-                style={styles.eyeCircleBtn}>
+                style={styles.eyeBtn}>
                 <Ionicons
                   name={showKey ? 'eye-off-outline' : 'eye-outline'}
-                  size={18}
-                  color={theme.colors.lime}
+                  size={20}
+                  color={theme.colors.textOnLight}
                 />
               </Pressable>
             </View>
 
-            <View style={styles.privacyRow}>
-              <Ionicons name="lock-closed-outline" size={14} color={theme.colors.mutedOnLight} />
-              <Text style={styles.privacyNote}>Your key stays only on this phone.</Text>
+            <View style={styles.keyMetaRow}>
+              <Text style={styles.privacyText}>Your key stays only on this phone.</Text>
+              <Pressable accessibilityRole="link" onPress={handleOpenApiKeyHelp}>
+                <Text style={styles.linkText}>Get a free key at aistudio.google.com/apikey</Text>
+              </Pressable>
             </View>
 
-            <Pressable
-              accessibilityRole="link"
-              onPress={handleOpenApiKeyHelp}
-              style={styles.linkButton}>
-              <Text style={styles.linkText}>Get a free key at aistudio.google.com/apikey</Text>
-              <Ionicons name="open-outline" size={14} color={theme.colors.textOnLight} />
-            </Pressable>
-
             {feedback ? (
-              <View
+              <Text
                 style={[
-                  styles.feedbackOnLime,
-                  feedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError,
+                  styles.inlineFeedback,
+                  feedback.type === 'success' ? styles.fbSuccessLight : styles.fbErrorLight,
                 ]}>
-                <Ionicons
-                  name={
-                    feedback.type === 'success'
-                      ? 'checkmark-circle-outline'
-                      : 'alert-circle-outline'
-                  }
-                  size={18}
-                  color={feedback.type === 'success' ? theme.colors.success : theme.colors.error}
-                />
-                <Text
-                  style={[
-                    styles.feedbackText,
-                    feedback.type === 'success' ? styles.successText : styles.errorText,
-                  ]}>
-                  {feedback.message}
-                </Text>
-              </View>
+                {feedback.message}
+              </Text>
             ) : null}
 
-            <View style={styles.buttonRow}>
+            <View style={styles.btnRow}>
               <Button
                 title="Save"
                 variant="dark"
                 loading={saving}
                 disabled={removing || testing || !secureAvailable}
                 onPress={handleSaveKey}
-                style={styles.flexButton}
+                style={styles.flexBtn}
               />
               <Button
                 title="Remove key"
-                variant="white"
+                variant="ghost"
                 loading={removing}
                 disabled={!hasSavedKey || saving || testing || !secureAvailable}
                 onPress={handleRemoveKey}
-                style={styles.flexButton}
+                style={styles.flexBtn}
               />
             </View>
           </Card>
 
-          <Card style={styles.card}>
-            <Text style={styles.sectionTitle}>Model</Text>
-            <Text style={styles.sectionSubtitle}>
-              Choose which Gemini model deletreo uses.
-            </Text>
-
-            <View style={styles.modelList}>
+          {/* Clean side-by-side model switcher */}
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>model</Text>
+            <View style={styles.modelRow}>
               {GEMINI_MODELS.map((model) => {
                 const isSelected = model === selectedModel;
                 const isDefault = model === DEFAULT_GEMINI_MODEL;
@@ -302,83 +265,50 @@ export default function ProfileScreen() {
                     accessibilityRole="radio"
                     accessibilityState={{ checked: isSelected }}
                     onPress={() => handleSelectModel(model)}
-                    style={[styles.modelOption, isSelected && styles.modelOptionSelected]}>
-                    <View style={styles.modelTextGroup}>
-                      <View style={styles.modelTitleRow}>
-                        <Text
-                          style={[
-                            styles.modelName,
-                            isSelected && styles.modelNameSelected,
-                          ]}>
-                          {model}
-                        </Text>
-                        {isDefault ? (
-                          <View style={styles.defaultBadge}>
-                            <Text style={styles.defaultBadgeText}>Default</Text>
-                          </View>
-                        ) : null}
-                      </View>
-                      <Text style={styles.modelCaption}>
-                        {isDefault ? 'Fast and lightweight for daily practice' : 'More detailed responses'}
-                      </Text>
-                    </View>
-
-                    <Ionicons
-                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={24}
-                      color={isSelected ? theme.colors.lime : theme.colors.muted}
-                    />
+                    style={[
+                      styles.modelPill,
+                      isSelected && (isDefault ? styles.modelLime : styles.modelLavender),
+                    ]}>
+                    <Text
+                      style={[
+                        styles.modelText,
+                        isSelected && styles.modelTextActive,
+                      ]}>
+                      {model}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.modelSub,
+                        isSelected && styles.modelSubActive,
+                      ]}>
+                      {isDefault ? 'default · fast' : 'deeper'}
+                    </Text>
                   </Pressable>
                 );
               })}
             </View>
-          </Card>
+          </View>
 
-          <Card style={styles.card}>
-            <Text style={styles.sectionTitle}>Connection check</Text>
-            <Text style={styles.sectionSubtitle}>
-              Send a tiny test request to verify your key and selected model.
-            </Text>
-
+          {/* Minimal connection test */}
+          <View style={styles.section}>
             <Button
               title="Test key"
-              variant="primary"
+              variant="cobalt"
               fullWidth
               loading={testing}
               disabled={saving || removing || (!apiKeyInput.trim() && !hasSavedKey)}
-              leftIcon={
-                <Ionicons name="flash" size={18} color={theme.colors.textOnLight} />
-              }
               onPress={handleTestKey}
             />
-
             {testFeedback ? (
-              <View
+              <Text
                 style={[
-                  styles.feedbackOnDark,
-                  testFeedback.type === 'success' ? styles.feedbackSuccessDark : styles.feedbackErrorDark,
+                  styles.testMessage,
+                  testFeedback.type === 'success' ? styles.fbSuccessDark : styles.fbErrorDark,
                 ]}>
-                <Ionicons
-                  name={
-                    testFeedback.type === 'success'
-                      ? 'checkmark-circle-outline'
-                      : 'alert-circle-outline'
-                  }
-                  size={18}
-                  color={
-                    testFeedback.type === 'success' ? theme.colors.lime : theme.colors.error
-                  }
-                />
-                <Text
-                  style={[
-                    styles.feedbackText,
-                    testFeedback.type === 'success' ? styles.limeText : styles.errorText,
-                  ]}>
-                  {testFeedback.message}
-                </Text>
-              </View>
+                {testFeedback.message}
+              </Text>
             ) : null}
-          </Card>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -394,82 +324,69 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   content: {
-    padding: theme.spacing.lg,
-    paddingBottom: theme.spacing.xxl,
-    gap: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
+    paddingBottom: 112,
+    gap: theme.spacing.xl,
   },
-  heroCard: {
+  keyCard: {
     padding: theme.spacing.lg,
+    gap: theme.spacing.md,
   },
-  card: {
-    padding: theme.spacing.lg,
-  },
-  cardHeaderRow: {
+  cardTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: theme.spacing.md,
   },
-  heroTitle: {
+  keyLabel: {
     fontFamily: theme.fonts.bold,
-    fontSize: 20,
+    fontSize: 17,
+    letterSpacing: -0.3,
     color: theme.colors.textOnLight,
   },
-  sectionTitle: {
-    ...theme.typography.subheading,
-    fontFamily: theme.fonts.bold,
+  dotBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.white,
   },
-  sectionSubtitle: {
-    ...theme.typography.caption,
-    marginTop: theme.spacing.xs,
-    marginBottom: theme.spacing.md,
+  dotBadgeSaved: {
+    backgroundColor: theme.colors.mint,
   },
-  statusBadge: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
+  statusDot: {
+    width: 7,
+    height: 7,
     borderRadius: theme.radius.pill,
   },
-  statusSaved: {
-    backgroundColor: theme.colors.background,
+  dotOn: {
+    backgroundColor: theme.colors.textOnLight,
   },
-  statusEmpty: {
-    backgroundColor: theme.colors.white,
+  dotOff: {
+    backgroundColor: theme.colors.muted,
   },
-  statusText: {
+  dotBadgeText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 12,
-    lineHeight: 16,
+    color: theme.colors.textOnLight,
   },
-  statusTextSaved: {
-    color: theme.colors.lime,
-  },
-  statusTextEmpty: {
-    color: theme.colors.mutedOnLight,
-  },
-  warnBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.white,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
-    marginBottom: theme.spacing.md,
-  },
-  warnText: {
-    flex: 1,
+  warnInline: {
     fontFamily: theme.fonts.medium,
     fontSize: 13,
-    lineHeight: 18,
     color: theme.colors.error,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.colors.white,
-    borderRadius: theme.radius.pill,
-    paddingLeft: theme.spacing.lg,
-    paddingRight: theme.spacing.xs,
-    minHeight: 52,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.borderStrong,
+    paddingLeft: theme.spacing.md,
+    paddingRight: 4,
+    minHeight: 50,
   },
   input: {
     flex: 1,
@@ -478,140 +395,98 @@ const styles = StyleSheet.create({
     color: theme.colors.textOnLight,
     paddingVertical: theme.spacing.sm,
   },
-  eyeCircleBtn: {
+  eyeBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.background,
   },
-  privacyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    marginTop: theme.spacing.md,
+  keyMetaRow: {
+    gap: 4,
   },
-  privacyNote: {
-    fontFamily: theme.fonts.medium,
-    fontSize: 13,
+  privacyText: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 12,
     color: theme.colors.mutedOnLight,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    marginTop: theme.spacing.xs,
-    marginBottom: theme.spacing.md,
-    alignSelf: 'flex-start',
   },
   linkText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    lineHeight: 18,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cobalt,
     textDecorationLine: 'underline',
   },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.xs,
-  },
-  flexButton: {
-    flex: 1,
-  },
-  feedbackOnLime: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.white,
-    marginBottom: theme.spacing.sm,
-  },
-  feedbackOnDark: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.surfaceElevated,
-    borderWidth: 1,
-    marginTop: theme.spacing.md,
-  },
-  feedbackSuccess: {},
-  feedbackError: {},
-  feedbackSuccessDark: {
-    borderColor: theme.colors.lime,
-  },
-  feedbackErrorDark: {
-    borderColor: theme.colors.error,
-  },
-  feedbackText: {
-    flex: 1,
-    fontFamily: theme.fonts.medium,
+  inlineFeedback: {
+    fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    lineHeight: 18,
   },
-  successText: {
+  fbSuccessLight: {
     color: theme.colors.success,
   },
-  limeText: {
-    color: theme.colors.lime,
-  },
-  errorText: {
+  fbErrorLight: {
     color: theme.colors.error,
   },
-  modelList: {
+  fbSuccessDark: {
+    color: theme.colors.mint,
+  },
+  fbErrorDark: {
+    color: theme.colors.peach,
+  },
+  btnRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    marginTop: 2,
+  },
+  flexBtn: {
+    flex: 1,
+  },
+  section: {
     gap: theme.spacing.sm,
   },
-  modelOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  sectionLabel: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 13,
+    color: theme.colors.muted,
+    marginLeft: 2,
+  },
+  modelRow: {
+    gap: theme.spacing.sm,
+  },
+  modelPill: {
     padding: theme.spacing.md,
     borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceElevated,
+    borderColor: theme.colors.borderStrong,
   },
-  modelOptionSelected: {
+  modelLime: {
+    backgroundColor: theme.colors.lime,
     borderColor: theme.colors.lime,
-    backgroundColor: theme.colors.background,
   },
-  modelTextGroup: {
-    flex: 1,
-    marginRight: theme.spacing.md,
+  modelLavender: {
+    backgroundColor: theme.colors.lavender,
+    borderColor: theme.colors.lavender,
   },
-  modelTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    flexWrap: 'wrap',
+  modelText: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 15,
+    color: theme.colors.cream,
   },
-  modelName: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 14,
-    lineHeight: 20,
-    color: theme.colors.text,
-  },
-  modelNameSelected: {
-    color: theme.colors.lime,
-  },
-  defaultBadge: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 2,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.white,
-  },
-  defaultBadgeText: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 11,
-    lineHeight: 14,
+  modelTextActive: {
     color: theme.colors.textOnLight,
   },
-  modelCaption: {
-    ...theme.typography.caption,
-    marginTop: theme.spacing.xs,
+  modelSub: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 12,
+    color: theme.colors.muted,
+    marginTop: 2,
+  },
+  modelSubActive: {
+    color: theme.colors.mutedOnLight,
+  },
+  testMessage: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 4,
   },
 });

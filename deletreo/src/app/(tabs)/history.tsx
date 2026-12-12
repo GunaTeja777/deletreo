@@ -18,7 +18,7 @@ import {
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, ScreenHeader, SyllableChips } from '@/components';
+import { Card, ScreenHeader, SyllableChips } from '@/components';
 import {
   clearHistory,
   deleteHistoryItem,
@@ -32,14 +32,8 @@ type FilterTab = 'all' | 'starred';
 
 function formatDate(isoDate: string): string {
   const parsed = new Date(isoDate);
-  if (Number.isNaN(parsed.getTime())) {
-    return '';
-  }
-
-  return parsed.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  });
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 export default function HistoryScreen() {
@@ -62,16 +56,9 @@ export default function HistoryScreen() {
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-
     return items.filter((item) => {
-      if (filter === 'starred' && !item.starred) {
-        return false;
-      }
-
-      if (!query) {
-        return true;
-      }
-
+      if (filter === 'starred' && !item.starred) return false;
+      if (!query) return true;
       return (
         item.corrected.toLowerCase().includes(query) ||
         item.input.toLowerCase().includes(query)
@@ -84,11 +71,8 @@ export default function HistoryScreen() {
   const handleToggleStar = async (id: string) => {
     const updated = await toggleStarHistoryItem(id);
     setItems(updated);
-
     setSelectedItem((current) => {
-      if (!current || current.id !== id) {
-        return current;
-      }
+      if (!current || current.id !== id) return current;
       return updated.find((entry) => entry.id === id) ?? null;
     });
   };
@@ -96,15 +80,11 @@ export default function HistoryScreen() {
   const handleDelete = async (id: string) => {
     const updated = await deleteHistoryItem(id);
     setItems(updated);
-    if (selectedItem?.id === id) {
-      setSelectedItem(null);
-    }
+    if (selectedItem?.id === id) setSelectedItem(null);
   };
 
   const confirmClearAll = () => {
-    if (items.length === 0) {
-      return;
-    }
+    if (items.length === 0) return;
 
     const executeClear = async () => {
       await clearHistory();
@@ -113,26 +93,20 @@ export default function HistoryScreen() {
     };
 
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      if (window.confirm('Clear all saved spelling history?')) {
-        executeClear();
-      }
+      if (window.confirm('Clear all saved history?')) executeClear();
       return;
     }
 
-    Alert.alert(
-      'Clear history',
-      'Remove all saved words from your history? This cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Clear all', style: 'destructive', onPress: executeClear },
-      ],
-    );
+    Alert.alert('clear history?', 'This removes all saved words.', [
+      { text: 'cancel', style: 'cancel' },
+      { text: 'clear all', style: 'destructive', onPress: executeClear },
+    ]);
   };
 
   const handleCopyWord = async (word: string) => {
     await Clipboard.setStringAsync(word);
     setCopiedModal(true);
-    setTimeout(() => setCopiedModal(false), 1800);
+    setTimeout(() => setCopiedModal(false), 1600);
   };
 
   const handleSpeakWord = (word: string) => {
@@ -151,77 +125,60 @@ export default function HistoryScreen() {
       accessibilityLabel="Delete word"
       accessibilityRole="button"
       onPress={() => handleDelete(id)}
-      style={styles.swipeDeleteAction}>
-      <Ionicons name="trash-outline" size={20} color={theme.colors.text} />
-      <Text style={styles.swipeDeleteText}>Delete</Text>
+      style={styles.swipeDelete}>
+      <Ionicons name="trash-outline" size={20} color={theme.colors.textOnLight} />
     </Pressable>
   );
 
   const renderItem = ({ item }: { item: HistoryItem }) => {
-    const showCorrectionArrow =
-      item.input.trim().toLowerCase() !== item.corrected.trim().toLowerCase();
+    const changed = item.input.trim().toLowerCase() !== item.corrected.trim().toLowerCase();
 
     return (
       <ReanimatedSwipeable
         overshootRight={false}
         renderRightActions={() => renderRightActions(item.id)}>
-        <Card padded={false} style={styles.itemCard}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${item.corrected}`}
-            onPress={() => setSelectedItem(item)}
-            style={styles.itemRow}>
-            <View style={styles.itemTextGroup}>
-              <View style={styles.itemTopRow}>
-                <Text style={styles.itemWord} numberOfLines={1}>
-                  {item.corrected}
-                </Text>
-                {item.wasCorrect ? (
-                  <Ionicons name="checkmark-circle" size={16} color={theme.colors.lime} />
-                ) : null}
-              </View>
-
-              <Text style={styles.itemSyllables} numberOfLines={1}>
-                {item.syllables.join(' · ')}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${item.corrected}`}
+          onPress={() => setSelectedItem(item)}
+          style={styles.row}>
+          <View style={styles.rowLeft}>
+            <View style={styles.rowTitleLine}>
+              <Text style={styles.rowWord} numberOfLines={1}>
+                {item.corrected}
               </Text>
-
-              <View style={styles.itemMetaRow}>
-                {showCorrectionArrow ? (
-                  <Text style={styles.itemInputHint} numberOfLines={1}>
-                    from "{item.input}"
-                  </Text>
-                ) : null}
-                <Text style={styles.itemDate}>{formatDate(item.date)}</Text>
-              </View>
+              <Text style={styles.rowDate}>{formatDate(item.date)}</Text>
             </View>
+            <Text style={styles.rowSub} numberOfLines={1}>
+              {item.syllables.join(' · ')}
+              {changed ? `  ←  ${item.input}` : ''}
+            </Text>
+          </View>
 
-            <View style={styles.itemActions}>
-              <Pressable
-                accessibilityLabel={
-                  item.starred ? 'Remove from My Words' : 'Add to My Words'
-                }
-                accessibilityRole="button"
-                hitSlop={8}
-                onPress={() => handleToggleStar(item.id)}
-                style={[styles.circleIconBtn, item.starred && styles.starBtnActive]}>
-                <Ionicons
-                  name={item.starred ? 'star' : 'star-outline'}
-                  size={18}
-                  color={item.starred ? theme.colors.textOnLight : theme.colors.muted}
-                />
-              </Pressable>
+          <View style={styles.rowActions}>
+            <Pressable
+              accessibilityLabel={item.starred ? 'Remove from My Words' : 'Add to My Words'}
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => handleToggleStar(item.id)}
+              style={styles.iconBtn}>
+              <Ionicons
+                name={item.starred ? 'star' : 'star-outline'}
+                size={20}
+                color={item.starred ? theme.colors.lavender : theme.colors.muted}
+              />
+            </Pressable>
 
-              <Pressable
-                accessibilityLabel={`Delete ${item.corrected}`}
-                accessibilityRole="button"
-                hitSlop={8}
-                onPress={() => handleDelete(item.id)}
-                style={styles.circleIconBtn}>
-                <Ionicons name="trash-outline" size={17} color={theme.colors.muted} />
-              </Pressable>
-            </View>
-          </Pressable>
-        </Card>
+            <Pressable
+              accessibilityLabel={`Delete ${item.corrected}`}
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => handleDelete(item.id)}
+              style={styles.iconBtn}>
+              <Ionicons name="trash-outline" size={18} color={theme.colors.muted} />
+            </Pressable>
+          </View>
+        </Pressable>
       </ReanimatedSwipeable>
     );
   };
@@ -230,28 +187,17 @@ export default function HistoryScreen() {
     const isFiltered = searchQuery.trim().length > 0;
     const isMyWords = filter === 'starred';
 
-    let title = 'No history yet';
-    let message = 'Words you check on the Home tab will appear here automatically.';
-    let icon: keyof typeof Ionicons.glyphMap = 'time-outline';
-
+    let message = 'words you check show up here.';
     if (isFiltered) {
-      title = 'No matching words';
-      message = `Nothing matches "${searchQuery.trim()}".`;
-      icon = 'search-outline';
+      message = `nothing matches "${searchQuery.trim()}".`;
     } else if (isMyWords) {
-      title = 'No starred words';
-      message = 'Tap the star icon on any word to save it in My Words.';
-      icon = 'star-outline';
+      message = 'tap the star on any word to save it here.';
     }
 
     return (
-      <Card style={styles.emptyCard}>
-        <View style={styles.emptyIconCircle}>
-          <Ionicons name={icon} size={26} color={theme.colors.textOnLight} />
-        </View>
-        <Text style={styles.emptyTitle}>{title}</Text>
+      <View style={styles.emptyWrap}>
         <Text style={styles.emptyText}>{message}</Text>
-      </Card>
+      </View>
     );
   };
 
@@ -265,12 +211,11 @@ export default function HistoryScreen() {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={() => <View style={styles.hairline} />}
         ListHeaderComponent={
           <View style={styles.headerBlock}>
             <ScreenHeader
-              title="History"
-              subtitle="Words you have practiced"
+              title="history"
               style={styles.screenHeader}
               rightElement={
                 items.length > 0 ? (
@@ -278,57 +223,25 @@ export default function HistoryScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Clear all history"
                     onPress={confirmClearAll}
-                    style={styles.clearAllCircle}>
-                    <Ionicons name="trash-outline" size={20} color={theme.colors.error} />
+                    hitSlop={8}>
+                    <Text style={styles.clearAllText}>clear</Text>
                   </Pressable>
                 ) : null
               }
             />
 
-            <View style={styles.statsRow}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setFilter('all')}
-                style={[styles.statCard, styles.statCardLime]}>
-                <View style={styles.statTopRow}>
-                  <Text style={styles.statLabelDark}>All Words</Text>
-                  <View style={styles.statArrowDark}>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={14}
-                      color={theme.colors.lime}
-                    />
-                  </View>
-                </View>
-                <Text style={styles.statValueDark}>{items.length}</Text>
-              </Pressable>
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setFilter('starred')}
-                style={[styles.statCard, styles.statCardWhite]}>
-                <View style={styles.statTopRow}>
-                  <Text style={styles.statLabelDark}>My Words</Text>
-                  <View style={styles.statArrowWhite}>
-                    <Ionicons
-                      name="star"
-                      size={14}
-                      color={theme.colors.textOnLight}
-                    />
-                  </View>
-                </View>
-                <Text style={styles.statValueDark}>{starredCount}</Text>
-              </Pressable>
-            </View>
-
-            <View style={styles.segmentedControl}>
+            <View style={styles.filterPills}>
               <Pressable
                 accessibilityRole="tab"
                 accessibilityState={{ selected: filter === 'all' }}
                 onPress={() => setFilter('all')}
-                style={[styles.segment, filter === 'all' && styles.segmentActive]}>
-                <Text style={[styles.segmentText, filter === 'all' && styles.segmentTextActive]}>
-                  All
+                style={[styles.filterPill, filter === 'all' && styles.filterPillAll]}>
+                <Text
+                  style={[
+                    styles.filterPillText,
+                    filter === 'all' && styles.filterPillTextActive,
+                  ]}>
+                  all · {items.length}
                 </Text>
               </Pressable>
 
@@ -336,13 +249,13 @@ export default function HistoryScreen() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: filter === 'starred' }}
                 onPress={() => setFilter('starred')}
-                style={[styles.segment, filter === 'starred' && styles.segmentActive]}>
+                style={[styles.filterPill, filter === 'starred' && styles.filterPillStarred]}>
                 <Text
                   style={[
-                    styles.segmentText,
-                    filter === 'starred' && styles.segmentTextActive,
+                    styles.filterPillText,
+                    filter === 'starred' && styles.filterPillTextActive,
                   ]}>
-                  My Words
+                  my words · {starredCount}
                 </Text>
               </Pressable>
             </View>
@@ -354,7 +267,7 @@ export default function HistoryScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 onChangeText={setSearchQuery}
-                placeholder="Search words..."
+                placeholder="search..."
                 placeholderTextColor={theme.colors.muted}
                 style={styles.searchInput}
                 value={searchQuery}
@@ -365,7 +278,7 @@ export default function HistoryScreen() {
                   accessibilityRole="button"
                   hitSlop={8}
                   onPress={() => setSearchQuery('')}>
-                  <Ionicons name="close-circle" size={18} color={theme.colors.muted} />
+                  <Ionicons name="close" size={18} color={theme.colors.muted} />
                 </Pressable>
               ) : null}
             </View>
@@ -382,9 +295,19 @@ export default function HistoryScreen() {
           <Pressable style={styles.modalDismissArea} onPress={closeModal} />
           {selectedItem ? (
             <View style={styles.modalSheet}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Word details</Text>
-                <View style={styles.modalHeaderActions}>
+              <View style={styles.handle} />
+              <View style={styles.modalTopRow}>
+                <Text
+                  style={[
+                    styles.modalStatus,
+                    selectedItem.wasCorrect ? styles.modalStatusOk : styles.modalStatusFix,
+                  ]}>
+                  {selectedItem.wasCorrect
+                    ? 'spot on'
+                    : `from "${selectedItem.input}"`}
+                </Text>
+
+                <View style={styles.modalTopBtns}>
                   <Pressable
                     accessibilityLabel={
                       selectedItem.starred ? 'Remove from My Words' : 'Add to My Words'
@@ -392,14 +315,11 @@ export default function HistoryScreen() {
                     accessibilityRole="button"
                     hitSlop={8}
                     onPress={() => handleToggleStar(selectedItem.id)}
-                    style={[
-                      styles.modalCircleBtn,
-                      selectedItem.starred && styles.starBtnActive,
-                    ]}>
+                    style={styles.modalCircle}>
                     <Ionicons
                       name={selectedItem.starred ? 'star' : 'star-outline'}
-                      size={20}
-                      color={selectedItem.starred ? theme.colors.textOnLight : theme.colors.text}
+                      size={19}
+                      color={selectedItem.starred ? theme.colors.lavender : theme.colors.cream}
                     />
                   </Pressable>
                   <Pressable
@@ -407,79 +327,65 @@ export default function HistoryScreen() {
                     accessibilityRole="button"
                     hitSlop={8}
                     onPress={closeModal}
-                    style={styles.modalCircleBtn}>
-                    <Ionicons name="close" size={22} color={theme.colors.text} />
+                    style={styles.modalCircle}>
+                    <Ionicons name="close" size={20} color={theme.colors.cream} />
                   </Pressable>
                 </View>
               </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>
-                <Card variant="lime" style={styles.modalHero}>
-                  {selectedItem.wasCorrect ? (
-                    <View style={styles.correctBadge}>
-                      <Ionicons name="checkmark-circle" size={15} color={theme.colors.success} />
-                      <Text style={styles.correctBadgeText}>Correct spelling</Text>
-                    </View>
-                  ) : (
-                    <Text style={styles.typedFromText}>You typed: {selectedItem.input}</Text>
-                  )}
+                <Text style={styles.modalWord} selectable>
+                  {selectedItem.corrected}
+                </Text>
 
-                  <Text style={styles.modalWord} selectable>
-                    {selectedItem.corrected}
-                  </Text>
+                <SyllableChips
+                  syllables={selectedItem.syllables}
+                  showDots
+                  style={styles.modalChips}
+                />
 
-                  <SyllableChips
-                    syllables={selectedItem.syllables}
-                    showDots
-                    tone="onLime"
-                    style={styles.modalChips}
-                  />
-
-                  <View style={styles.modalActions}>
-                    <Button
-                      title={copiedModal ? 'Copied' : 'Copy'}
-                      variant="white"
-                      onPress={() => handleCopyWord(selectedItem.corrected)}
-                      leftIcon={
-                        <Ionicons
-                          name={copiedModal ? 'checkmark-outline' : 'copy-outline'}
-                          size={18}
-                          color={copiedModal ? theme.colors.success : theme.colors.textOnLight}
-                        />
-                      }
-                      style={styles.flexButton}
+                <View style={styles.modalActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => handleSpeakWord(selectedItem.corrected)}
+                    style={[styles.pillAction, styles.pillCream]}>
+                    <Ionicons
+                      name="volume-medium-outline"
+                      size={18}
+                      color={theme.colors.textOnLight}
                     />
-                    <Button
-                      title="Speak"
-                      variant="dark"
-                      onPress={() => handleSpeakWord(selectedItem.corrected)}
-                      leftIcon={
-                        <Ionicons
-                          name="volume-medium-outline"
-                          size={18}
-                          color={theme.colors.lime}
-                        />
-                      }
-                      style={styles.flexButton}
+                    <Text style={styles.pillActionDark}>hear it</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => handleCopyWord(selectedItem.corrected)}
+                    style={[styles.pillAction, styles.pillDark]}>
+                    <Ionicons
+                      name={copiedModal ? 'checkmark' : 'copy-outline'}
+                      size={16}
+                      color={copiedModal ? theme.colors.lime : theme.colors.cream}
                     />
-                  </View>
-                </Card>
+                    <Text style={styles.pillActionLight}>
+                      {copiedModal ? 'copied' : 'copy'}
+                    </Text>
+                  </Pressable>
+                </View>
 
-                <View style={styles.modalDetails}>
-                  <View style={styles.detailCard}>
-                    <Text style={styles.detailLabel}>Meaning</Text>
-                    <Text style={styles.detailText}>{selectedItem.meaning}</Text>
-                  </View>
+                <View style={styles.modalBento}>
+                  <Card variant="lavender">
+                    <Text style={styles.bentoLabel}>meaning</Text>
+                    <Text style={styles.bentoBody}>{selectedItem.meaning}</Text>
+                  </Card>
 
-                  <View style={styles.detailCard}>
-                    <Text style={styles.detailLabel}>Example</Text>
-                    <Text style={styles.detailExample}>"{selectedItem.example}"</Text>
-                  </View>
+                  <Card variant="mint">
+                    <Text style={styles.bentoLabel}>in a sentence</Text>
+                    <Text style={styles.bentoQuote}>“{selectedItem.example}”</Text>
+                  </Card>
 
-                  <View style={styles.detailCard}>
-                    <Text style={styles.detailLabelLime}>Memory tip</Text>
-                    <Text style={styles.detailText}>{selectedItem.tip}</Text>
-                  </View>
+                  <Card variant="lime">
+                    <Text style={styles.bentoLabel}>memory hack</Text>
+                    <Text style={styles.bentoTip}>{selectedItem.tip}</Text>
+                  </Card>
                 </View>
               </ScrollView>
             </View>
@@ -496,100 +402,48 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   listContent: {
-    padding: theme.spacing.lg,
-    paddingBottom: theme.spacing.xxl,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
+    paddingBottom: 112,
   },
   headerBlock: {
-    marginBottom: theme.spacing.lg,
     gap: theme.spacing.md,
+    marginBottom: theme.spacing.md,
   },
   screenHeader: {
     marginBottom: 0,
   },
-  clearAllCircle: {
-    width: 44,
-    height: 44,
+  clearAllText: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 14,
+    color: theme.colors.error,
+  },
+  filterPills: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+  },
+  filterPill: {
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: 10,
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: theme.colors.borderStrong,
   },
-  statsRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-  },
-  statCard: {
-    flex: 1,
-    borderRadius: theme.radius.xl,
-    padding: theme.spacing.lg,
-    minHeight: 108,
-    justifyContent: 'space-between',
-  },
-  statCardLime: {
+  filterPillAll: {
     backgroundColor: theme.colors.lime,
+    borderColor: theme.colors.lime,
   },
-  statCardWhite: {
-    backgroundColor: theme.colors.white,
+  filterPillStarred: {
+    backgroundColor: theme.colors.lavender,
+    borderColor: theme.colors.lavender,
   },
-  statTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  statLabelDark: {
+  filterPillText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
-  statArrowDark: {
-    width: 28,
-    height: 28,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statArrowWhite: {
-    width: 28,
-    height: 28,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.lime,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statValueDark: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 32,
-    lineHeight: 36,
-    color: theme.colors.textOnLight,
-  },
-  segmentedControl: {
-    flexDirection: 'row',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.pill,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.xs,
-  },
-  segment: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.pill,
-  },
-  segmentActive: {
-    backgroundColor: theme.colors.white,
-  },
-  segmentText: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 14,
-    lineHeight: 18,
-    color: theme.colors.muted,
-  },
-  segmentTextActive: {
+  filterPillTextActive: {
     color: theme.colors.textOnLight,
   },
   searchBox: {
@@ -601,112 +455,80 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     paddingHorizontal: theme.spacing.lg,
-    minHeight: 48,
+    minHeight: 46,
   },
   searchInput: {
     flex: 1,
     fontFamily: theme.fonts.regular,
     fontSize: 15,
-    color: theme.colors.text,
+    color: theme.colors.cream,
     paddingVertical: theme.spacing.sm,
   },
-  separator: {
-    height: theme.spacing.sm,
+  hairline: {
+    height: 1,
+    backgroundColor: theme.colors.border,
   },
-  itemCard: {
-    overflow: 'hidden',
-  },
-  itemRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    backgroundColor: theme.colors.background,
   },
-  itemTextGroup: {
+  rowLeft: {
     flex: 1,
     marginRight: theme.spacing.md,
   },
-  itemTopRow: {
+  rowTitleLine: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
+    alignItems: 'baseline',
+    gap: theme.spacing.sm,
   },
-  itemWord: {
+  rowWord: {
     fontFamily: theme.fonts.bold,
-    fontSize: 18,
-    lineHeight: 24,
-    color: theme.colors.text,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.4,
+    color: theme.colors.cream,
   },
-  itemSyllables: {
-    fontFamily: theme.fonts.medium,
+  rowDate: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 12,
+    color: theme.colors.muted,
+  },
+  rowSub: {
+    fontFamily: theme.fonts.regular,
     fontSize: 13,
-    lineHeight: 18,
-    color: theme.colors.lime,
+    color: theme.colors.muted,
     marginTop: 2,
   },
-  itemMetaRow: {
+  rowActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.sm,
-    marginTop: theme.spacing.xs,
+    gap: 2,
   },
-  itemInputHint: {
-    ...theme.typography.caption,
-  },
-  itemDate: {
-    ...theme.typography.caption,
-  },
-  itemActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  circleIconBtn: {
-    width: 36,
-    height: 36,
+  iconBtn: {
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surfaceElevated,
   },
-  starBtnActive: {
-    backgroundColor: theme.colors.lime,
-  },
-  swipeDeleteAction: {
-    backgroundColor: theme.colors.error,
+  swipeDelete: {
+    backgroundColor: theme.colors.peach,
     justifyContent: 'center',
     alignItems: 'center',
-    width: 82,
-    borderRadius: theme.radius.xl,
-    marginLeft: theme.spacing.sm,
-    gap: theme.spacing.xs,
+    width: 68,
+    marginVertical: 4,
+    borderRadius: theme.radius.md,
   },
-  swipeDeleteText: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 12,
-    color: theme.colors.text,
-  },
-  emptyCard: {
-    alignItems: 'center',
+  emptyWrap: {
     paddingVertical: theme.spacing.xxl,
-    paddingHorizontal: theme.spacing.xl,
-  },
-  emptyIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.lime,
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: theme.spacing.lg,
-  },
-  emptyTitle: {
-    ...theme.typography.subheading,
-    fontFamily: theme.fonts.semiBold,
-    marginBottom: theme.spacing.xs,
   },
   emptyText: {
-    ...theme.typography.body,
+    fontFamily: theme.fonts.medium,
+    fontSize: 15,
     color: theme.colors.muted,
     textAlign: 'center',
   },
@@ -722,67 +544,55 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: theme.radius.xl,
     borderTopRightRadius: theme.radius.xl,
     borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.lg,
-    maxHeight: '85%',
+    borderColor: theme.colors.borderStrong,
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: theme.spacing.xl,
+    maxHeight: '86%',
     ...theme.shadows.tabBar,
   },
-  modalHeader: {
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.borderStrong,
+    marginBottom: theme.spacing.md,
+  },
+  modalTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: theme.spacing.md,
+    marginBottom: theme.spacing.xs,
   },
-  modalTitle: {
-    ...theme.typography.subheading,
-    fontFamily: theme.fonts.bold,
+  modalStatus: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 13,
   },
-  modalHeaderActions: {
+  modalStatusOk: {
+    color: theme.colors.mint,
+  },
+  modalStatusFix: {
+    color: theme.colors.muted,
+  },
+  modalTopBtns: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.xs,
   },
-  modalCircleBtn: {
-    width: 40,
-    height: 40,
+  modalCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surfaceElevated,
-  },
-  modalHero: {
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.md,
-  },
-  correctBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.white,
-    marginBottom: theme.spacing.sm,
-  },
-  correctBadgeText: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 12,
-    color: theme.colors.success,
-  },
-  typedFromText: {
-    fontFamily: theme.fonts.medium,
-    fontSize: 13,
-    color: theme.colors.mutedOnLight,
-    marginBottom: theme.spacing.xs,
   },
   modalWord: {
     fontFamily: theme.fonts.bold,
-    fontSize: 32,
-    lineHeight: 38,
-    color: theme.colors.textOnLight,
+    fontSize: 36,
+    lineHeight: 42,
+    letterSpacing: -1,
+    color: theme.colors.cream,
     marginBottom: theme.spacing.md,
   },
   modalChips: {
@@ -791,39 +601,61 @@ const styles = StyleSheet.create({
   modalActions: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
+    marginBottom: theme.spacing.lg,
   },
-  flexButton: {
-    flex: 1,
+  pillAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: 11,
+    borderRadius: theme.radius.pill,
   },
-  modalDetails: {
+  pillCream: {
+    backgroundColor: theme.colors.cream,
+  },
+  pillDark: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderStrong,
+  },
+  pillActionDark: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 14,
+    color: theme.colors.textOnLight,
+  },
+  pillActionLight: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 14,
+    color: theme.colors.cream,
+  },
+  modalBento: {
     gap: theme.spacing.sm,
     paddingBottom: theme.spacing.lg,
   },
-  detailCard: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.md,
-  },
-  detailLabel: {
+  bentoLabel: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 12,
-    color: theme.colors.muted,
-    marginBottom: theme.spacing.xs,
+    color: theme.colors.mutedOnLight,
+    marginBottom: 6,
   },
-  detailLabelLime: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 12,
-    color: theme.colors.lime,
-    marginBottom: theme.spacing.xs,
+  bentoBody: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.textOnLight,
   },
-  detailText: {
-    ...theme.typography.body,
-  },
-  detailExample: {
-    ...theme.typography.body,
-    color: theme.colors.muted,
+  bentoQuote: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.textOnLight,
     fontStyle: 'italic',
+  },
+  bentoTip: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.textOnLight,
   },
 });

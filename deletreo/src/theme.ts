@@ -1,31 +1,37 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
-  // Core surfaces (dark charcoal + electric lime + crisp white)
-  background: '#141517',
-  surface: '#1F2124',
-  surfaceElevated: '#272A2F',
-  lime: '#D4FF00',
-  limeMuted: '#C2EB00',
+  // Core canvas & surfaces (ink dark + warm cream)
+  background: '#0E0E10',
+  surface: '#18181B',
+  surfaceElevated: '#232329',
+  cream: '#F6F4EE',
   white: '#FFFFFF',
 
-  // Primary semantic alias (electric lime accent)
-  primary: '#D4FF00',
-  primaryDark: '#141517',
+  // Gen-Z accent pops (used intentionally, not everywhere)
+  lime: '#D9FF00',
+  lavender: '#CFC3FF',
+  mint: '#B8F2E6',
+  cobalt: '#4F6BFF',
+  peach: '#FFAD96',
 
-  // Text colors
-  text: '#FFFFFF',
-  muted: '#9CA3AF',
-  textOnLight: '#141517',
-  mutedOnLight: '#4B5563',
+  // Semantic aliases
+  primary: '#D9FF00',
+  primaryDark: '#0E0E10',
 
-  // Borders
-  border: '#2E3136',
-  borderLight: 'rgba(20, 21, 23, 0.12)',
+  // Typography
+  text: '#F6F4EE',
+  muted: '#8E8E98',
+  textOnLight: '#0E0E10',
+  mutedOnLight: '#52525B',
+
+  // Hairline borders
+  border: '#2A2A32',
+  borderStrong: '#3A3A44',
 
   // Status
-  error: '#EF4444',
-  success: '#16A34A',
+  error: '#FF5C5C',
+  success: '#34D399',
 } as const;
 
 export const fonts = {
@@ -46,10 +52,10 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 12,
+  sm: 10,
   md: 16,
-  lg: 24,
-  xl: 28,
+  lg: 22,
+  xl: 26,
   pill: 999,
 } as const;
 
@@ -57,9 +63,9 @@ export const shadows = {
   soft: Platform.select<ViewStyle>({
     ios: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.28,
-      shadowRadius: 18,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.32,
+      shadowRadius: 16,
     },
     android: {
       elevation: 6,
@@ -67,9 +73,9 @@ export const shadows = {
     },
     web: {
       shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.28,
-      shadowRadius: 18,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.32,
+      shadowRadius: 16,
     },
     default: {},
   }) ?? {},
@@ -77,18 +83,18 @@ export const shadows = {
     ios: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.35,
-      shadowRadius: 20,
+      shadowOpacity: 0.45,
+      shadowRadius: 24,
     },
     android: {
-      elevation: 12,
+      elevation: 14,
       shadowColor: '#000000',
     },
     web: {
       shadowColor: '#000000',
       shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.35,
-      shadowRadius: 20,
+      shadowOpacity: 0.45,
+      shadowRadius: 24,
     },
     default: {},
   }) ?? {},
@@ -100,18 +106,18 @@ export const typography: Record<
 > = {
   title: {
     fontFamily: fonts.bold,
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 30,
+    lineHeight: 36,
     color: colors.text,
   },
   heading: {
     fontFamily: fonts.semiBold,
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 21,
+    lineHeight: 27,
     color: colors.text,
   },
   subheading: {
-    fontFamily: fonts.medium,
+    fontFamily: fonts.semiBold,
     fontSize: 16,
     lineHeight: 22,
     color: colors.text,
@@ -124,8 +130,8 @@ export const typography: Record<
   },
   label: {
     fontFamily: fonts.semiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 18,
     color: colors.text,
   },
   caption: {
