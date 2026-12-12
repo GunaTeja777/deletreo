@@ -1,3 +1,4 @@
+import { Anton_400Regular } from '@expo-google-fonts/anton';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -19,6 +20,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
+    Anton_400Regular,
     Inter_400Regular,
     Inter_500Medium,
     Inter_600SemiBold,

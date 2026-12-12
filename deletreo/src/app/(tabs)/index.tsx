@@ -25,7 +25,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, ScreenHeader, SyllableChips } from '@/components';
+import { Button, Card, SyllableChips } from '@/components';
 import { checkWord, type WordCheckResult } from '@/services/gemini';
 import { addHistoryItem, getHistory } from '@/services/history';
 import { theme } from '@/theme';
@@ -174,19 +174,25 @@ export default function HomeScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <ScreenHeader
-            title="deletreo"
-            subtitle="Your smart spelling coach"
-            rightElement={
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${historyCount} words checked`}
-                onPress={() => router.navigate('/history')}
-                style={styles.countBadge}>
-                <Text style={styles.countBadgeText}>{historyCount}</Text>
-              </Pressable>
-            }
-          />
+          <View style={styles.brandHeader}>
+            <View style={styles.brandLeft}>
+              <View style={styles.wordmarkRow} accessibilityRole="header" accessibilityLabel="deletreo">
+                <View style={styles.wordmarkBox}>
+                  <Text style={styles.wordmarkBoxText}>DELE</Text>
+                </View>
+                <Text style={styles.wordmarkOutlineText}>TREO</Text>
+              </View>
+              <Text style={styles.brandSubtitle}>Your smart spelling coach</Text>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${historyCount} words checked`}
+              onPress={() => router.navigate('/history')}
+              style={styles.countBadge}>
+              <Text style={styles.countBadgeText}>{historyCount}</Text>
+            </Pressable>
+          </View>
 
           <View style={styles.searchSection}>
             <View style={styles.inputWrapper}>
@@ -418,6 +424,45 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     paddingBottom: theme.spacing.xxl,
     gap: theme.spacing.lg,
+  },
+  brandHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.sm,
+  },
+  brandLeft: {
+    flex: 1,
+  },
+  wordmarkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  wordmarkBox: {
+    backgroundColor: theme.colors.white,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 1,
+    borderRadius: 4,
+  },
+  wordmarkBoxText: {
+    fontFamily: theme.fonts.display,
+    fontSize: 30,
+    lineHeight: 34,
+    letterSpacing: 0.8,
+    color: theme.colors.textOnLight,
+  },
+  wordmarkOutlineText: {
+    fontFamily: theme.fonts.display,
+    fontSize: 30,
+    lineHeight: 34,
+    letterSpacing: 0.8,
+    color: theme.colors.white,
+    paddingLeft: 2,
+  },
+  brandSubtitle: {
+    ...theme.typography.caption,
+    marginTop: theme.spacing.xs,
   },
   countBadge: {
     width: 44,
