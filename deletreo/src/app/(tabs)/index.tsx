@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -27,17 +27,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, ScreenHeader, SyllableChips } from '@/components';
 import { checkWord, type WordCheckResult } from '@/services/gemini';
-import { addHistoryItem } from '@/services/history';
+import { addHistoryItem, getHistory } from '@/services/history';
 import { theme } from '@/theme';
 
 function LoadingSkeleton() {
-  const opacity = useSharedValue(0.45);
+  const opacity = useSharedValue(0.35);
 
   useEffect(() => {
     opacity.value = withRepeat(
       withSequence(
-        withTiming(1, { duration: 650 }),
-        withTiming(0.45, { duration: 650 }),
+        withTiming(0.8, { duration: 650 }),
+        withTiming(0.35, { duration: 650 }),
       ),
       -1,
       false,
@@ -49,19 +49,15 @@ function LoadingSkeleton() {
   }));
 
   return (
-    <Card style={styles.resultCard}>
+    <Card style={styles.skeletonCard}>
       <Animated.View style={[styles.skeletonBlock, styles.skeletonWord, pulseStyle]} />
       <View style={styles.skeletonChipsRow}>
         <Animated.View style={[styles.skeletonBlock, styles.skeletonChip, pulseStyle]} />
         <Animated.View style={[styles.skeletonBlock, styles.skeletonChip, pulseStyle]} />
         <Animated.View style={[styles.skeletonBlock, styles.skeletonChipWide, pulseStyle]} />
       </View>
-      <View style={styles.skeletonActionsRow}>
-        <Animated.View style={[styles.skeletonBlock, styles.skeletonBtn, pulseStyle]} />
-        <Animated.View style={[styles.skeletonBlock, styles.skeletonBtn, pulseStyle]} />
-      </View>
-      <Animated.View style={[styles.skeletonBlock, styles.skeletonLineFull, pulseStyle]} />
-      <Animated.View style={[styles.skeletonBlock, styles.skeletonLineShort, pulseStyle]} />
+      <Animated.View style={[styles.skeletonBlock, styles.skeletonMiniCard, pulseStyle]} />
+      <Animated.View style={[styles.skeletonBlock, styles.skeletonMiniCard, pulseStyle]} />
     </Card>
   );
 }
@@ -72,6 +68,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WordCheckResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
+  const [historyCount, setHistoryCount] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [missingApiKey, setMissingApiKey] = useState(false);
   const [activeSyllableIndex, setActiveSyllableIndex] = useState<number | undefined>(undefined);
@@ -79,6 +76,12 @@ export default function HomeScreen() {
   const [showCopiedToast, setShowCopiedToast] = useState(false);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      getHistory().then((items) => setHistoryCount(items.length));
+    }, []),
+  );
 
   useEffect(() => {
     return () => {
@@ -109,8 +112,9 @@ export default function HomeScreen() {
       const checked = await checkWord(word);
       setResult(checked);
       setResultKey((prev) => prev + 1);
-      // Save to local history without blocking the UI if storage fails.
-      addHistoryItem(word, checked).catch(() => {});
+      addHistoryItem(word, checked)
+        .then(() => getHistory().then((items) => setHistoryCount(items.length)))
+        .catch(() => {});
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Something went wrong. Please try again.';
@@ -172,10 +176,19 @@ export default function HomeScreen() {
           showsVerticalScrollIndicator={false}>
           <ScreenHeader
             title="deletreo"
-            subtitle="Check any word and learn it syllable by syllable."
+            subtitle="Your smart spelling coach"
+            rightElement={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${historyCount} words checked`}
+                onPress={() => router.navigate('/history')}
+                style={styles.countBadge}>
+                <Text style={styles.countBadgeText}>{historyCount}</Text>
+              </Pressable>
+            }
           />
 
-          <Card style={styles.inputCard}>
+          <View style={styles.searchSection}>
             <View style={styles.inputWrapper}>
               <Ionicons
                 name="search-outline"
@@ -220,10 +233,10 @@ export default function HomeScreen() {
               loading={loading}
               onPress={handleCheck}
               leftIcon={
-                <Ionicons name="sparkles-outline" size={18} color={theme.colors.surface} />
+                <Ionicons name="sparkles" size={18} color={theme.colors.textOnLight} />
               }
             />
-          </Card>
+          </View>
 
           {loading ? <LoadingSkeleton /> : null}
 
@@ -234,7 +247,7 @@ export default function HomeScreen() {
                   <View style={styles.errorIconCircle}>
                     <Ionicons
                       name={missingApiKey ? 'key-outline' : 'alert-circle-outline'}
-                      size={24}
+                      size={22}
                       color={theme.colors.error}
                     />
                   </View>
@@ -260,13 +273,48 @@ export default function HomeScreen() {
 
           {!loading && result ? (
             <Animated.View key={resultKey} entering={FadeInDown.duration(280).springify()}>
-              <Card style={styles.resultCard}>
-                {result.wasCorrect ? (
-                  <View style={styles.correctBadge}>
-                    <Ionicons name="checkmark-circle" size={16} color={theme.colors.success} />
-                    <Text style={styles.correctBadgeText}>Correct spelling</Text>
+              <Card variant="lime" style={styles.heroCard}>
+                <View style={styles.heroTopRow}>
+                  <View style={styles.heroMeta}>
+                    {result.wasCorrect ? (
+                      <View style={styles.correctBadge}>
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={15}
+                          color={theme.colors.success}
+                        />
+                        <Text style={styles.correctBadgeText}>Correct spelling</Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.heroEyebrow}>Corrected word</Text>
+                    )}
                   </View>
-                ) : null}
+
+                  <View style={styles.circleActions}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Copy word"
+                      onPress={handleCopy}
+                      style={styles.whiteCircleBtn}>
+                      <Ionicons
+                        name="copy-outline"
+                        size={18}
+                        color={theme.colors.textOnLight}
+                      />
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Speak word"
+                      onPress={handleSpeak}
+                      style={styles.darkCircleBtn}>
+                      <Ionicons
+                        name={isSpeaking ? 'volume-high' : 'volume-medium-outline'}
+                        size={18}
+                        color={theme.colors.lime}
+                      />
+                    </Pressable>
+                  </View>
+                </View>
 
                 <Text style={styles.correctedWord} selectable>
                   {result.corrected}
@@ -276,69 +324,55 @@ export default function HomeScreen() {
                   syllables={result.syllables}
                   activeIndex={activeSyllableIndex}
                   showDots
+                  tone="onLime"
                   onPressChip={(_, index) =>
                     setActiveSyllableIndex((prev) => (prev === index ? undefined : index))
                   }
                   style={styles.chips}
                 />
 
-                <View style={styles.actionsRow}>
-                  <Button
-                    title="Copy"
-                    variant="ghost"
-                    onPress={handleCopy}
-                    leftIcon={
-                      <Ionicons
-                        name="copy-outline"
-                        size={18}
-                        color={theme.colors.primaryDark}
-                      />
-                    }
-                    style={styles.actionButton}
-                  />
-                  <Button
-                    title={isSpeaking ? 'Speaking...' : 'Speak'}
-                    variant="ghost"
-                    onPress={handleSpeak}
-                    leftIcon={
-                      <Ionicons
-                        name={isSpeaking ? 'volume-high' : 'volume-medium-outline'}
-                        size={18}
-                        color={theme.colors.primaryDark}
-                      />
-                    }
-                    style={styles.actionButton}
-                  />
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.detailSection}>
-                  <View style={styles.detailLabelRow}>
-                    <Ionicons name="book-outline" size={16} color={theme.colors.primary} />
-                    <Text style={styles.detailLabel}>Meaning</Text>
+                <View style={styles.whiteGrid}>
+                  <View style={styles.miniCard}>
+                    <View style={styles.miniCardHeader}>
+                      <View style={styles.miniIconCircle}>
+                        <Ionicons
+                          name="book-outline"
+                          size={16}
+                          color={theme.colors.textOnLight}
+                        />
+                      </View>
+                      <Text style={styles.miniLabel}>Meaning</Text>
+                    </View>
+                    <Text style={styles.miniText}>{result.meaning}</Text>
                   </View>
-                  <Text style={styles.detailText}>{result.meaning}</Text>
-                </View>
 
-                <View style={styles.detailSection}>
-                  <View style={styles.detailLabelRow}>
-                    <Ionicons
-                      name="chatbubble-ellipses-outline"
-                      size={16}
-                      color={theme.colors.primary}
-                    />
-                    <Text style={styles.detailLabel}>Example</Text>
+                  <View style={styles.miniCard}>
+                    <View style={styles.miniCardHeader}>
+                      <View style={styles.miniIconCircle}>
+                        <Ionicons
+                          name="chatbubble-ellipses-outline"
+                          size={16}
+                          color={theme.colors.textOnLight}
+                        />
+                      </View>
+                      <Text style={styles.miniLabel}>Example</Text>
+                    </View>
+                    <Text style={styles.miniExample}>"{result.example}"</Text>
                   </View>
-                  <Text style={styles.detailExample}>"{result.example}"</Text>
-                </View>
 
-                <View style={styles.tipBox}>
-                  <View style={styles.detailLabelRow}>
-                    <Ionicons name="bulb-outline" size={16} color={theme.colors.primaryDark} />
-                    <Text style={styles.tipLabel}>Memory tip</Text>
+                  <View style={[styles.miniCard, styles.tipCard]}>
+                    <View style={styles.miniCardHeader}>
+                      <View style={styles.tipIconCircle}>
+                        <Ionicons
+                          name="bulb-outline"
+                          size={16}
+                          color={theme.colors.lime}
+                        />
+                      </View>
+                      <Text style={styles.tipLabel}>Memory tip</Text>
+                    </View>
+                    <Text style={styles.tipText}>{result.tip}</Text>
                   </View>
-                  <Text style={styles.tipText}>{result.tip}</Text>
                 </View>
               </Card>
             </Animated.View>
@@ -347,11 +381,11 @@ export default function HomeScreen() {
           {!loading && !result && !errorMessage ? (
             <Card style={styles.emptyCard}>
               <View style={styles.emptyIconCircle}>
-                <Ionicons name="text-outline" size={28} color={theme.colors.primary} />
+                <Ionicons name="sparkles-outline" size={26} color={theme.colors.textOnLight} />
               </View>
-              <Text style={styles.emptyTitle}>Ready to check a word</Text>
+              <Text style={styles.emptyTitle}>Check any tricky word</Text>
               <Text style={styles.emptyText}>
-                Type a tricky or misspelled word above to see the right spelling, syllables, meaning, and a quick memory tip.
+                Type a misspelled or phone-typed word above to get the right spelling, syllables, audio, and a memory trick.
               </Text>
             </Card>
           ) : null}
@@ -364,7 +398,7 @@ export default function HomeScreen() {
           exiting={FadeOut.duration(180)}
           pointerEvents="none"
           style={styles.toast}>
-          <Ionicons name="checkmark-circle" size={16} color={theme.colors.surface} />
+          <Ionicons name="checkmark-circle" size={16} color={theme.colors.lime} />
           <Text style={styles.toastText}>Copied</Text>
         </Animated.View>
       ) : null}
@@ -385,18 +419,33 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.xxl,
     gap: theme.spacing.lg,
   },
-  inputCard: {
+  countBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 2,
+    borderColor: theme.colors.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countBadgeText: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 15,
+    color: theme.colors.text,
+  },
+  searchSection: {
     gap: theme.spacing.md,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.pill,
     minHeight: 56,
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
   },
   searchIcon: {
     marginRight: theme.spacing.sm,
@@ -404,15 +453,29 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     fontFamily: theme.fonts.medium,
-    fontSize: 18,
+    fontSize: 17,
     color: theme.colors.text,
     paddingVertical: theme.spacing.md,
   },
   clearButton: {
     marginLeft: theme.spacing.xs,
   },
-  resultCard: {
-    padding: theme.spacing.xl,
+  heroCard: {
+    padding: theme.spacing.lg,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.sm,
+  },
+  heroMeta: {
+    flex: 1,
+  },
+  heroEyebrow: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 13,
+    color: theme.colors.mutedOnLight,
   },
   correctBadge: {
     flexDirection: 'row',
@@ -421,78 +484,106 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.success,
-    backgroundColor: theme.colors.background,
-    marginBottom: theme.spacing.md,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.white,
   },
   correctBadgeText: {
     fontFamily: theme.fonts.semiBold,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12,
     color: theme.colors.success,
+  },
+  circleActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+  },
+  whiteCircleBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  darkCircleBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   correctedWord: {
     fontFamily: theme.fonts.bold,
-    fontSize: 34,
+    fontSize: 36,
     lineHeight: 42,
-    color: theme.colors.primary,
+    color: theme.colors.textOnLight,
+    letterSpacing: -0.8,
     marginBottom: theme.spacing.md,
   },
   chips: {
-    marginBottom: theme.spacing.xl,
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-  },
-  actionButton: {
-    flex: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: theme.colors.border,
-    marginVertical: theme.spacing.xl,
-  },
-  detailSection: {
     marginBottom: theme.spacing.lg,
   },
-  detailLabelRow: {
+  whiteGrid: {
+    gap: theme.spacing.sm,
+  },
+  miniCard: {
+    backgroundColor: theme.colors.white,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.md,
+  },
+  miniCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xs,
+    gap: theme.spacing.sm,
     marginBottom: theme.spacing.xs,
   },
-  detailLabel: {
+  miniIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  miniLabel: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    lineHeight: 18,
-    color: theme.colors.primary,
+    color: theme.colors.mutedOnLight,
   },
-  detailText: {
-    ...theme.typography.body,
+  miniText: {
+    fontFamily: theme.fonts.medium,
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.textOnLight,
   },
-  detailExample: {
-    ...theme.typography.body,
-    color: theme.colors.muted,
+  miniExample: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.mutedOnLight,
     fontStyle: 'italic',
   },
-  tipBox: {
+  tipCard: {
     backgroundColor: theme.colors.background,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.md,
+  },
+  tipIconCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tipLabel: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    lineHeight: 18,
-    color: theme.colors.primaryDark,
+    color: theme.colors.lime,
   },
   tipText: {
-    ...theme.typography.body,
+    fontFamily: theme.fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
     color: theme.colors.text,
   },
   emptyCard: {
@@ -501,20 +592,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.xl,
   },
   emptyIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.background,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    width: 58,
+    height: 58,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.lime,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.lg,
   },
   emptyTitle: {
-    ...theme.typography.subheading,
-    fontFamily: theme.fonts.semiBold,
+    ...theme.typography.heading,
     marginBottom: theme.spacing.xs,
+    textAlign: 'center',
   },
   emptyText: {
     ...theme.typography.body,
@@ -530,10 +619,10 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   errorIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.background,
+    width: 42,
+    height: 42,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: theme.colors.error,
     alignItems: 'center',
@@ -555,45 +644,35 @@ const styles = StyleSheet.create({
   errorAction: {
     marginTop: theme.spacing.lg,
   },
+  skeletonCard: {
+    padding: theme.spacing.lg,
+    gap: theme.spacing.md,
+  },
   skeletonBlock: {
-    backgroundColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceElevated,
     borderRadius: theme.radius.md,
   },
   skeletonWord: {
-    height: 36,
-    width: '62%',
-    marginBottom: theme.spacing.lg,
+    height: 40,
+    width: '58%',
   },
   skeletonChipsRow: {
     flexDirection: 'row',
     gap: theme.spacing.sm,
-    marginBottom: theme.spacing.xl,
   },
   skeletonChip: {
     height: 36,
-    width: 56,
+    width: 60,
+    borderRadius: theme.radius.pill,
   },
   skeletonChipWide: {
     height: 36,
-    width: 72,
+    width: 78,
+    borderRadius: theme.radius.pill,
   },
-  skeletonActionsRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-    marginBottom: theme.spacing.xl,
-  },
-  skeletonBtn: {
-    flex: 1,
-    height: 48,
-  },
-  skeletonLineFull: {
-    height: 16,
-    width: '100%',
-    marginBottom: theme.spacing.sm,
-  },
-  skeletonLineShort: {
-    height: 16,
-    width: '70%',
+  skeletonMiniCard: {
+    height: 76,
+    borderRadius: theme.radius.lg,
   },
   toast: {
     position: 'absolute',
@@ -602,16 +681,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.xs,
-    backgroundColor: theme.colors.primaryDark,
+    backgroundColor: theme.colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: theme.colors.lime,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.pill,
     ...theme.shadows.soft,
   },
   toastText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     lineHeight: 18,
-    color: theme.colors.surface,
+    color: theme.colors.text,
   },
 });

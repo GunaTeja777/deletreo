@@ -169,12 +169,12 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}>
           <ScreenHeader
             title="Profile"
-            subtitle="Manage your Gemini API key and model."
+            subtitle="Manage your Gemini API key and model"
           />
 
-          <Card style={styles.card}>
+          <Card variant="lime" style={styles.heroCard}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.sectionTitle}>Gemini API key</Text>
+              <Text style={styles.heroTitle}>Gemini API key</Text>
               <View style={[styles.statusBadge, hasSavedKey ? styles.statusSaved : styles.statusEmpty]}>
                 <Text
                   style={[
@@ -187,10 +187,10 @@ export default function ProfileScreen() {
             </View>
 
             {!secureAvailable ? (
-              <View style={[styles.feedbackBox, styles.errorBox]}>
+              <View style={styles.warnBox}>
                 <Ionicons name="alert-circle-outline" size={18} color={theme.colors.error} />
-                <Text style={[styles.feedbackText, styles.errorText]}>
-                  Secure storage is unavailable in the web preview. Use Expo Go on iOS or Android to store your key securely.
+                <Text style={styles.warnText}>
+                  Secure storage is unavailable in web preview. Use Expo Go on iOS or Android to save your key.
                 </Text>
               </View>
             ) : null}
@@ -201,7 +201,7 @@ export default function ProfileScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 placeholder="Enter your Gemini API key"
-                placeholderTextColor={theme.colors.muted}
+                placeholderTextColor={theme.colors.mutedOnLight}
                 secureTextEntry={!showKey}
                 style={styles.input}
                 textContentType="password"
@@ -218,17 +218,17 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 hitSlop={8}
                 onPress={() => setShowKey((prev) => !prev)}
-                style={styles.eyeButton}>
+                style={styles.eyeCircleBtn}>
                 <Ionicons
                   name={showKey ? 'eye-off-outline' : 'eye-outline'}
-                  size={20}
-                  color={theme.colors.primaryDark}
+                  size={18}
+                  color={theme.colors.lime}
                 />
               </Pressable>
             </View>
 
             <View style={styles.privacyRow}>
-              <Ionicons name="lock-closed-outline" size={14} color={theme.colors.muted} />
+              <Ionicons name="lock-closed-outline" size={14} color={theme.colors.mutedOnLight} />
               <Text style={styles.privacyNote}>Your key stays only on this phone.</Text>
             </View>
 
@@ -237,14 +237,14 @@ export default function ProfileScreen() {
               onPress={handleOpenApiKeyHelp}
               style={styles.linkButton}>
               <Text style={styles.linkText}>Get a free key at aistudio.google.com/apikey</Text>
-              <Ionicons name="open-outline" size={14} color={theme.colors.primary} />
+              <Ionicons name="open-outline" size={14} color={theme.colors.textOnLight} />
             </Pressable>
 
             {feedback ? (
               <View
                 style={[
-                  styles.feedbackBox,
-                  feedback.type === 'success' ? styles.successBox : styles.errorBox,
+                  styles.feedbackOnLime,
+                  feedback.type === 'success' ? styles.feedbackSuccess : styles.feedbackError,
                 ]}>
                 <Ionicons
                   name={
@@ -268,6 +268,7 @@ export default function ProfileScreen() {
             <View style={styles.buttonRow}>
               <Button
                 title="Save"
+                variant="dark"
                 loading={saving}
                 disabled={removing || testing || !secureAvailable}
                 onPress={handleSaveKey}
@@ -275,7 +276,7 @@ export default function ProfileScreen() {
               />
               <Button
                 title="Remove key"
-                variant="ghost"
+                variant="white"
                 loading={removing}
                 disabled={!hasSavedKey || saving || testing || !secureAvailable}
                 onPress={handleRemoveKey}
@@ -323,9 +324,9 @@ export default function ProfileScreen() {
                     </View>
 
                     <Ionicons
-                      name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-                      size={22}
-                      color={isSelected ? theme.colors.primary : theme.colors.muted}
+                      name={isSelected ? 'checkmark-circle' : 'ellipse-outline'}
+                      size={24}
+                      color={isSelected ? theme.colors.lime : theme.colors.muted}
                     />
                   </Pressable>
                 );
@@ -341,12 +342,12 @@ export default function ProfileScreen() {
 
             <Button
               title="Test key"
-              variant="ghost"
+              variant="primary"
               fullWidth
               loading={testing}
               disabled={saving || removing || (!apiKeyInput.trim() && !hasSavedKey)}
               leftIcon={
-                <Ionicons name="flash-outline" size={18} color={theme.colors.primaryDark} />
+                <Ionicons name="flash" size={18} color={theme.colors.textOnLight} />
               }
               onPress={handleTestKey}
             />
@@ -354,9 +355,8 @@ export default function ProfileScreen() {
             {testFeedback ? (
               <View
                 style={[
-                  styles.feedbackBox,
-                  styles.testFeedback,
-                  testFeedback.type === 'success' ? styles.successBox : styles.errorBox,
+                  styles.feedbackOnDark,
+                  testFeedback.type === 'success' ? styles.feedbackSuccessDark : styles.feedbackErrorDark,
                 ]}>
                 <Ionicons
                   name={
@@ -366,13 +366,13 @@ export default function ProfileScreen() {
                   }
                   size={18}
                   color={
-                    testFeedback.type === 'success' ? theme.colors.success : theme.colors.error
+                    testFeedback.type === 'success' ? theme.colors.lime : theme.colors.error
                   }
                 />
                 <Text
                   style={[
                     styles.feedbackText,
-                    testFeedback.type === 'success' ? styles.successText : styles.errorText,
+                    testFeedback.type === 'success' ? styles.limeText : styles.errorText,
                   ]}>
                   {testFeedback.message}
                 </Text>
@@ -398,6 +398,9 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.xxl,
     gap: theme.spacing.lg,
   },
+  heroCard: {
+    padding: theme.spacing.lg,
+  },
   card: {
     padding: theme.spacing.lg,
   },
@@ -407,9 +410,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: theme.spacing.md,
   },
+  heroTitle: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 20,
+    color: theme.colors.textOnLight,
+  },
   sectionTitle: {
     ...theme.typography.subheading,
-    fontFamily: theme.fonts.semiBold,
+    fontFamily: theme.fonts.bold,
   },
   sectionSubtitle: {
     ...theme.typography.caption,
@@ -417,104 +425,126 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   statusBadge: {
-    paddingHorizontal: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
     paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
+    borderRadius: theme.radius.pill,
   },
   statusSaved: {
     backgroundColor: theme.colors.background,
-    borderColor: theme.colors.success,
   },
   statusEmpty: {
-    backgroundColor: theme.colors.background,
-    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.white,
   },
   statusText: {
-    fontFamily: theme.fonts.medium,
+    fontFamily: theme.fonts.semiBold,
     fontSize: 12,
     lineHeight: 16,
   },
   statusTextSaved: {
-    color: theme.colors.success,
+    color: theme.colors.lime,
   },
   statusTextEmpty: {
-    color: theme.colors.muted,
+    color: theme.colors.mutedOnLight,
+  },
+  warnBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: theme.spacing.sm,
+    backgroundColor: theme.colors.white,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    marginBottom: theme.spacing.md,
+  },
+  warnText: {
+    flex: 1,
+    fontFamily: theme.fonts.medium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: theme.colors.error,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.background,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
-    paddingLeft: theme.spacing.md,
+    backgroundColor: theme.colors.white,
+    borderRadius: theme.radius.pill,
+    paddingLeft: theme.spacing.lg,
     paddingRight: theme.spacing.xs,
-    minHeight: 48,
+    minHeight: 52,
   },
   input: {
     flex: 1,
-    fontFamily: theme.fonts.regular,
+    fontFamily: theme.fonts.medium,
     fontSize: 15,
-    color: theme.colors.text,
+    color: theme.colors.textOnLight,
     paddingVertical: theme.spacing.sm,
   },
-  eyeButton: {
+  eyeCircleBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.background,
   },
   privacyRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.xs,
-    marginTop: theme.spacing.sm,
+    marginTop: theme.spacing.md,
   },
   privacyNote: {
-    ...theme.typography.caption,
+    fontFamily: theme.fonts.medium,
+    fontSize: 13,
+    color: theme.colors.mutedOnLight,
   },
   linkButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.xs,
-    marginTop: theme.spacing.sm,
+    marginTop: theme.spacing.xs,
     marginBottom: theme.spacing.md,
     alignSelf: 'flex-start',
   },
   linkText: {
-    fontFamily: theme.fonts.medium,
+    fontFamily: theme.fonts.semiBold,
     fontSize: 13,
     lineHeight: 18,
-    color: theme.colors.primary,
+    color: theme.colors.textOnLight,
+    textDecorationLine: 'underline',
   },
   buttonRow: {
     flexDirection: 'row',
-    gap: theme.spacing.md,
-    marginTop: theme.spacing.sm,
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.xs,
   },
   flexButton: {
     flex: 1,
   },
-  feedbackBox: {
+  feedbackOnLime: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: theme.spacing.sm,
     padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.white,
     marginBottom: theme.spacing.sm,
   },
-  testFeedback: {
+  feedbackOnDark: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: theme.spacing.sm,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surfaceElevated,
+    borderWidth: 1,
     marginTop: theme.spacing.md,
-    marginBottom: 0,
   },
-  successBox: {
-    borderColor: theme.colors.success,
+  feedbackSuccess: {},
+  feedbackError: {},
+  feedbackSuccessDark: {
+    borderColor: theme.colors.lime,
   },
-  errorBox: {
+  feedbackErrorDark: {
     borderColor: theme.colors.error,
   },
   feedbackText: {
@@ -525,6 +555,9 @@ const styles = StyleSheet.create({
   },
   successText: {
     color: theme.colors.success,
+  },
+  limeText: {
+    color: theme.colors.lime,
   },
   errorText: {
     color: theme.colors.error,
@@ -537,14 +570,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
+    borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surfaceElevated,
   },
   modelOptionSelected: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.lime,
+    backgroundColor: theme.colors.background,
   },
   modelTextGroup: {
     flex: 1,
@@ -563,21 +596,19 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   modelNameSelected: {
-    color: theme.colors.primaryDark,
+    color: theme.colors.lime,
   },
   defaultBadge: {
     paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.background,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
+    paddingVertical: 2,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.white,
   },
   defaultBadgeText: {
-    fontFamily: theme.fonts.medium,
+    fontFamily: theme.fonts.semiBold,
     fontSize: 11,
     lineHeight: 14,
-    color: theme.colors.primary,
+    color: theme.colors.textOnLight,
   },
   modelCaption: {
     ...theme.typography.caption,
