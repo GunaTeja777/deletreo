@@ -26,19 +26,30 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, SyllableChips } from '@/components';
+import { Button, SyllableChips } from '@/components';
 import { checkWord, type WordCheckResult } from '@/services/gemini';
-import { addHistoryItem, getHistory } from '@/services/history';
+import { addHistoryItem, getHistory, type HistoryItem } from '@/services/history';
 import { theme } from '@/theme';
 
-const QUICK_WORDS = ['procrastination', 'definitely', 'receipt', 'weird', 'necessary'];
+const FEATURED_WORD = {
+  word: 'procrastination',
+  syllables: 'pro · cras · ti · na · tion',
+  hint: 'Putting things off until later',
+};
+
+const QUICK_WORDS = [
+  { word: 'definitely', hint: 'finite inside' },
+  { word: 'receipt', hint: 'silent p' },
+  { word: 'necessary', hint: '1 c, 2 s' },
+  { word: 'separate', hint: 'a rat inside' },
+];
 
 function LoadingPulse() {
-  const opacity = useSharedValue(0.3);
+  const opacity = useSharedValue(0.35);
 
   useEffect(() => {
     opacity.value = withRepeat(
-      withSequence(withTiming(0.75, { duration: 550 }), withTiming(0.3, { duration: 550 })),
+      withSequence(withTiming(0.8, { duration: 600 }), withTiming(0.35, { duration: 600 })),
       -1,
       false,
     );
@@ -47,15 +58,16 @@ function LoadingPulse() {
   const pulseStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
-    <View style={styles.skeletonWrap}>
-      <Animated.View style={[styles.skeletonLine, styles.skeletonBig, pulseStyle]} />
-      <View style={styles.skeletonRow}>
-        <Animated.View style={[styles.skeletonLine, styles.skeletonChip, pulseStyle]} />
-        <Animated.View style={[styles.skeletonLine, styles.skeletonChip, pulseStyle]} />
-        <Animated.View style={[styles.skeletonLine, styles.skeletonChipWide, pulseStyle]} />
+    <View style={styles.resultSurface}>
+      <Animated.View style={[styles.skeletonBlock, styles.skeletonWord, pulseStyle]} />
+      <View style={styles.skeletonChipsRow}>
+        <Animated.View style={[styles.skeletonBlock, styles.skeletonChip, pulseStyle]} />
+        <Animated.View style={[styles.skeletonBlock, styles.skeletonChip, pulseStyle]} />
+        <Animated.View style={[styles.skeletonBlock, styles.skeletonChipWide, pulseStyle]} />
       </View>
-      <Animated.View style={[styles.skeletonLine, styles.skeletonCard, pulseStyle]} />
-      <Animated.View style={[styles.skeletonLine, styles.skeletonCardShort, pulseStyle]} />
+      <View style={styles.skeletonDivider} />
+      <Animated.View style={[styles.skeletonBlock, styles.skeletonLineFull, pulseStyle]} />
+      <Animated.View style={[styles.skeletonBlock, styles.skeletonLineMid, pulseStyle]} />
     </View>
   );
 }
@@ -67,6 +79,7 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WordCheckResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
+  const [recentItems, setRecentItems] = useState<HistoryItem[]>([]);
   const [historyCount, setHistoryCount] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [missingApiKey, setMissingApiKey] = useState(false);
@@ -76,10 +89,16 @@ export default function HomeScreen() {
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const refreshHistory = useCallback(async () => {
+    const items = await getHistory();
+    setHistoryCount(items.length);
+    setRecentItems(items.slice(0, 3));
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
-      getHistory().then((items) => setHistoryCount(items.length));
-    }, []),
+      refreshHistory();
+    }, [refreshHistory]),
   );
 
   useEffect(() => {
@@ -94,7 +113,7 @@ export default function HomeScreen() {
   const runCheck = async (rawWord: string) => {
     const word = rawWord.trim();
     if (!word) {
-      setErrorMessage('drop a word first');
+      setErrorMessage('Type or pick a word to check.');
       setMissingApiKey(false);
       return;
     }
@@ -113,11 +132,11 @@ export default function HomeScreen() {
       setResult(checked);
       setResultKey((prev) => prev + 1);
       addHistoryItem(word, checked)
-        .then(() => getHistory().then((items) => setHistoryCount(items.length)))
+        .then(refreshHistory)
         .catch(() => {});
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'something broke — try again';
+        error instanceof Error ? error.message : 'Something went wrong. Please try again.';
       setResult(null);
       setErrorMessage(message);
       setMissingApiKey(message.toLowerCase().includes('no gemini api key'));
@@ -148,6 +167,15 @@ export default function HomeScreen() {
     });
   };
 
+  const handleResetToHome = () => {
+    Speech.stop();
+    setIsSpeaking(false);
+    setResult(null);
+    setInput('');
+    setErrorMessage(null);
+    setMissingApiKey(false);
+  };
+
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <KeyboardAvoidingView
@@ -157,27 +185,40 @@ export default function HomeScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          {/* Kept DELETREO wordmark exactly as requested */}
+          {/* Kept DELETREO wordmark */}
           <View style={styles.brandHeader}>
-            <View style={styles.wordmarkRow} accessibilityRole="header" accessibilityLabel="deletreo">
+            <Pressable
+              accessibilityRole="header"
+              accessibilityLabel="deletreo"
+              onPress={handleResetToHome}
+              style={styles.wordmarkRow}>
               <View style={styles.wordmarkBox}>
                 <Text style={styles.wordmarkBoxText}>DELE</Text>
               </View>
               <Text style={styles.wordmarkOutlineText}>TREO</Text>
-            </View>
+            </Pressable>
 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${historyCount} saved words`}
               onPress={() => router.navigate('/history')}
               style={styles.countPill}>
-              <View style={styles.countDot} />
+              <Ionicons name="bookmark" size={12} color={theme.colors.sky} />
               <Text style={styles.countPillText}>{historyCount}</Text>
             </Pressable>
           </View>
 
-          {/* Compact tactile input with inline submit arrow */}
-          <View style={styles.inputShell}>
+          {/* Compact Hero Headline */}
+          <View style={styles.heroIntro}>
+            <Text style={styles.heroTitle}>Spell it right.</Text>
+            <Text style={styles.heroSubtitle}>
+              Instant fixes, syllables, pronunciation & memory tricks.
+            </Text>
+          </View>
+
+          {/* Sleek glass-rimmed search bar */}
+          <View style={styles.searchBar}>
+            <Ionicons name="search" size={19} color={theme.colors.muted} style={styles.searchIcon} />
             <TextInput
               accessibilityLabel="Type any word"
               autoCapitalize="none"
@@ -191,7 +232,7 @@ export default function HomeScreen() {
                 }
               }}
               onSubmitEditing={() => runCheck(input)}
-              placeholder="type any word..."
+              placeholder="Type any word..."
               placeholderTextColor={theme.colors.muted}
               returnKeyType="go"
               style={styles.textInput}
@@ -208,20 +249,20 @@ export default function HomeScreen() {
                   setErrorMessage(null);
                 }}
                 style={styles.clearBtn}>
-                <Ionicons name="close" size={18} color={theme.colors.muted} />
+                <Ionicons name="close-circle" size={19} color={theme.colors.muted} />
               </Pressable>
             ) : null}
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Check"
+              accessibilityLabel="Check word"
               disabled={loading}
               onPress={() => runCheck(input)}
               style={styles.submitBtn}>
               {loading ? (
-                <ActivityIndicator size="small" color={theme.colors.cream} />
+                <ActivityIndicator size="small" color={theme.colors.textOnLight} />
               ) : (
-                <Ionicons name="arrow-forward" size={20} color={theme.colors.cream} />
+                <Ionicons name="arrow-up" size={20} color={theme.colors.textOnLight} />
               )}
             </Pressable>
           </View>
@@ -229,21 +270,23 @@ export default function HomeScreen() {
           {loading ? <LoadingPulse /> : null}
 
           {!loading && errorMessage ? (
-            <Animated.View entering={FadeInDown.duration(200)}>
-              <Card variant="peach" style={styles.errorCard}>
-                <Text style={styles.errorEyebrow}>
-                  {missingApiKey ? 'key missing' : 'oops'}
-                </Text>
+            <Animated.View entering={FadeInDown.duration(220)} style={styles.errorSurface}>
+              <View style={styles.errorRow}>
+                <Ionicons
+                  name={missingApiKey ? 'key-outline' : 'alert-circle-outline'}
+                  size={20}
+                  color={theme.colors.peach}
+                />
                 <Text style={styles.errorText}>{errorMessage}</Text>
-                {missingApiKey ? (
-                  <Button
-                    title="open profile"
-                    variant="dark"
-                    onPress={() => router.navigate('/profile')}
-                    style={styles.errorBtn}
-                  />
-                ) : null}
-              </Card>
+              </View>
+              {missingApiKey ? (
+                <Button
+                  title="Add key in Profile"
+                  variant="cream"
+                  onPress={() => router.navigate('/profile')}
+                  style={styles.errorBtn}
+                />
+              ) : null}
             </Animated.View>
           ) : null}
 
@@ -251,99 +294,173 @@ export default function HomeScreen() {
             <Animated.View
               key={resultKey}
               entering={FadeInDown.duration(260).springify()}
-              style={styles.resultStack}>
-              {/* Open-canvas expressive word header */}
-              <View style={styles.wordBlock}>
-                <Text
-                  style={[
-                    styles.statusTag,
-                    result.wasCorrect ? styles.statusCorrect : styles.statusFixed,
-                  ]}>
-                  {result.wasCorrect ? 'spot on — correct spelling' : `fixed from "${lastQuery}"`}
-                </Text>
-
-                <Text style={styles.correctedWord} selectable>
-                  {result.corrected}
-                </Text>
-
-                <SyllableChips
-                  syllables={result.syllables}
-                  activeIndex={activeSyllableIndex}
-                  showDots
-                  onPressChip={(_, index) =>
-                    setActiveSyllableIndex((prev) => (prev === index ? undefined : index))
-                  }
-                  style={styles.chips}
-                />
-
-                <View style={styles.actionRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Speak word"
-                    onPress={handleSpeak}
-                    style={[styles.pillAction, styles.pillCream]}>
-                    <Ionicons
-                      name={isSpeaking ? 'volume-high' : 'volume-medium-outline'}
-                      size={18}
-                      color={theme.colors.textOnLight}
-                    />
-                    <Text style={styles.pillActionDark}>
-                      {isSpeaking ? 'playing' : 'hear it'}
-                    </Text>
-                  </Pressable>
-
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Copy word"
-                    onPress={handleCopy}
-                    style={[styles.pillAction, styles.pillDark]}>
-                    <Ionicons name="copy-outline" size={16} color={theme.colors.cream} />
-                    <Text style={styles.pillActionLight}>copy</Text>
-                  </Pressable>
+              style={styles.resultSurface}>
+              <View style={styles.resultTopRow}>
+                <View style={[styles.statusPill, result.wasCorrect && styles.statusPillCorrect]}>
+                  <Ionicons
+                    name={result.wasCorrect ? 'checkmark-circle' : 'sparkles'}
+                    size={13}
+                    color={result.wasCorrect ? theme.colors.sky : theme.colors.lavender}
+                  />
+                  <Text style={styles.statusPillText}>
+                    {result.wasCorrect ? 'Correct spelling' : `From "${lastQuery}"`}
+                  </Text>
                 </View>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear result"
+                  hitSlop={8}
+                  onPress={handleResetToHome}
+                  style={styles.resetIconBtn}>
+                  <Ionicons name="close" size={18} color={theme.colors.muted} />
+                </Pressable>
               </View>
 
-              {/* Editorial color-blocked bento notes */}
-              <View style={styles.bentoGrid}>
-                <Card variant="lavender" style={styles.bentoCard}>
-                  <Text style={styles.bentoLabel}>meaning</Text>
-                  <Text style={styles.bentoBody}>{result.meaning}</Text>
-                </Card>
+              <Text style={styles.correctedWord} selectable>
+                {result.corrected}
+              </Text>
 
-                <Card variant="sky" style={styles.bentoCard}>
-                  <Text style={styles.bentoLabel}>in a sentence</Text>
-                  <Text style={styles.bentoQuote}>“{result.example}”</Text>
-                </Card>
+              <SyllableChips
+                syllables={result.syllables}
+                activeIndex={activeSyllableIndex}
+                showDots
+                onPressChip={(_, index) =>
+                  setActiveSyllableIndex((prev) => (prev === index ? undefined : index))
+                }
+                style={styles.chips}
+              />
 
-                <Card variant="cream" style={styles.bentoCard}>
-                  <Text style={styles.bentoLabel}>memory hack</Text>
-                  <Text style={styles.bentoTip}>{result.tip}</Text>
-                </Card>
+              <View style={styles.actionRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Speak word"
+                  onPress={handleSpeak}
+                  style={[styles.actionPill, styles.actionPrimary]}>
+                  <Ionicons
+                    name={isSpeaking ? 'volume-high' : 'volume-medium-outline'}
+                    size={18}
+                    color={theme.colors.textOnLight}
+                  />
+                  <Text style={styles.actionPrimaryText}>
+                    {isSpeaking ? 'Speaking...' : 'Listen'}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Copy word"
+                  onPress={handleCopy}
+                  style={[styles.actionPill, styles.actionSecondary]}>
+                  <Ionicons name="copy-outline" size={16} color={theme.colors.cream} />
+                  <Text style={styles.actionSecondaryText}>Copy</Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.divider} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>MEANING</Text>
+                <Text style={styles.detailValue}>{result.meaning}</Text>
+              </View>
+
+              <View style={styles.dividerLight} />
+
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>EXAMPLE</Text>
+                <Text style={styles.detailExample}>“{result.example}”</Text>
+              </View>
+
+              <View style={styles.tipCallout}>
+                <Text style={styles.tipLabel}>MEMORY TIP</Text>
+                <Text style={styles.tipValue}>{result.tip}</Text>
               </View>
             </Animated.View>
           ) : null}
 
           {!loading && !result && !errorMessage ? (
-            <View style={styles.idleWrap}>
-              <Text style={styles.idleHeadline}>
-                spelled it weird?{'\n'}we got you.
-              </Text>
+            <View style={styles.idleContent}>
+              {/* Featured Word Glass Card */}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setInput(FEATURED_WORD.word);
+                  runCheck(FEATURED_WORD.word);
+                }}
+                style={styles.featuredCard}>
+                <View style={styles.featuredTop}>
+                  <Text style={styles.featuredEyebrow}>TRY THIS WORD</Text>
+                  <View style={styles.featuredArrow}>
+                    <Ionicons name="arrow-forward" size={15} color={theme.colors.textOnLight} />
+                  </View>
+                </View>
+                <Text style={styles.featuredWord}>{FEATURED_WORD.word}</Text>
+                <Text style={styles.featuredSyllables}>{FEATURED_WORD.syllables}</Text>
+                <Text style={styles.featuredHint}>{FEATURED_WORD.hint}</Text>
+              </Pressable>
 
-              <Text style={styles.tryLabel}>try one</Text>
-              <View style={styles.tryChips}>
-                {QUICK_WORDS.map((word) => (
-                  <Pressable
-                    key={word}
-                    accessibilityRole="button"
-                    onPress={() => {
-                      setInput(word);
-                      runCheck(word);
-                    }}
-                    style={styles.tryChip}>
-                    <Text style={styles.tryChipText}>{word}</Text>
-                  </Pressable>
-                ))}
+              {/* 2x2 Quick Try Grid */}
+              <View style={styles.sectionBlock}>
+                <Text style={styles.sectionHeader}>TRICKY CLASSICS</Text>
+                <View style={styles.grid}>
+                  {QUICK_WORDS.map((item) => (
+                    <Pressable
+                      key={item.word}
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setInput(item.word);
+                        runCheck(item.word);
+                      }}
+                      style={styles.gridTile}>
+                      <Text style={styles.gridWord} numberOfLines={1}>
+                        {item.word}
+                      </Text>
+                      <Text style={styles.gridHint} numberOfLines={1}>
+                        {item.hint}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
               </View>
+
+              {/* Recent Checks (only shows when history exists) */}
+              {recentItems.length > 0 ? (
+                <View style={styles.sectionBlock}>
+                  <View style={styles.recentHeader}>
+                    <Text style={styles.sectionHeader}>RECENT</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.navigate('/history')}>
+                      <Text style={styles.seeAllText}>See all</Text>
+                    </Pressable>
+                  </View>
+                  <View style={styles.recentSurface}>
+                    {recentItems.map((item, idx) => (
+                      <Pressable
+                        key={item.id}
+                        accessibilityRole="button"
+                        onPress={() => {
+                          setInput(item.corrected);
+                          setLastQuery(item.input);
+                          setResult(item);
+                          setResultKey((prev) => prev + 1);
+                        }}
+                        style={[
+                          styles.recentRow,
+                          idx < recentItems.length - 1 && styles.recentRowBorder,
+                        ]}>
+                        <View style={styles.recentTextGroup}>
+                          <Text style={styles.recentWord}>{item.corrected}</Text>
+                          <Text style={styles.recentSyllables}>
+                            {item.syllables.join(' · ')}
+                          </Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={16} color={theme.colors.muted} />
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              ) : null}
             </View>
           ) : null}
         </ScrollView>
@@ -355,7 +472,8 @@ export default function HomeScreen() {
           exiting={FadeOut.duration(160)}
           pointerEvents="none"
           style={styles.toast}>
-          <Text style={styles.toastText}>copied to clipboard</Text>
+          <Ionicons name="checkmark" size={16} color={theme.colors.textOnLight} />
+          <Text style={styles.toastText}>Copied</Text>
         </Animated.View>
       ) : null}
     </SafeAreaView>
@@ -372,14 +490,15 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.md,
-    paddingBottom: 108,
-    gap: theme.spacing.xl,
+    paddingTop: theme.spacing.sm,
+    paddingBottom: 112,
+    gap: theme.spacing.lg,
   },
   brandHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: theme.spacing.xs,
   },
   wordmarkRow: {
     flexDirection: 'row',
@@ -411,40 +530,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.glassFill,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  countDot: {
-    width: 7,
-    height: 7,
-    borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.cobalt,
+    borderColor: theme.colors.glassBorder,
+    borderTopColor: theme.colors.glassHighlight,
   },
   countPillText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
     color: theme.colors.cream,
   },
-  inputShell: {
+  heroIntro: {
+    gap: 4,
+  },
+  heroTitle: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 32,
+    lineHeight: 38,
+    letterSpacing: -1,
+    color: theme.colors.white,
+  },
+  heroSubtitle: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    color: theme.colors.muted,
+  },
+  searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.borderStrong,
+    borderColor: theme.colors.glassBorder,
+    borderTopColor: theme.colors.glassHighlight,
     borderRadius: theme.radius.pill,
-    paddingLeft: theme.spacing.lg,
+    paddingLeft: theme.spacing.md,
     paddingRight: 6,
-    minHeight: 58,
+    minHeight: 56,
+    ...theme.shadows.soft,
+  },
+  searchIcon: {
+    marginRight: theme.spacing.sm,
   },
   textInput: {
     flex: 1,
     fontFamily: theme.fonts.medium,
-    fontSize: 18,
-    color: theme.colors.cream,
+    fontSize: 17,
+    color: theme.colors.white,
     paddingVertical: theme.spacing.md,
   },
   clearBtn: {
@@ -452,74 +587,191 @@ const styles = StyleSheet.create({
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 2,
   },
   submitBtn: {
-    width: 46,
-    height: 46,
+    width: 44,
+    height: 44,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.cobalt,
+    backgroundColor: theme.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  idleWrap: {
-    paddingTop: theme.spacing.lg,
-    gap: theme.spacing.lg,
+  idleContent: {
+    gap: theme.spacing.xl,
+    paddingTop: theme.spacing.xs,
   },
-  idleHeadline: {
+  featuredCard: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.xl,
+    padding: theme.spacing.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderTopColor: theme.colors.glassHighlight,
+    ...theme.shadows.soft,
+  },
+  featuredTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.sm,
+  },
+  featuredEyebrow: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.1,
+    color: theme.colors.sky,
+  },
+  featuredArrow: {
+    width: 30,
+    height: 30,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featuredWord: {
     fontFamily: theme.fonts.bold,
-    fontSize: 34,
-    lineHeight: 40,
-    letterSpacing: -1.2,
-    color: theme.colors.cream,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.7,
+    color: theme.colors.white,
+    marginBottom: 4,
   },
-  tryLabel: {
+  featuredSyllables: {
     fontFamily: theme.fonts.medium,
-    fontSize: 13,
-    color: theme.colors.muted,
-    marginBottom: -theme.spacing.sm,
+    fontSize: 14,
+    color: theme.colors.lavender,
+    marginBottom: theme.spacing.sm,
   },
-  tryChips: {
+  featuredHint: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 14,
+    color: theme.colors.muted,
+  },
+  sectionBlock: {
+    gap: theme.spacing.sm,
+  },
+  sectionHeader: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 11,
+    letterSpacing: 1.1,
+    color: theme.colors.muted,
+    marginLeft: 2,
+  },
+  grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: theme.spacing.sm,
   },
-  tryChip: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: 10,
-    borderRadius: theme.radius.pill,
+  gridTile: {
+    width: '48.6%',
     backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.md,
+    gap: 2,
+  },
+  gridWord: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 16,
+    color: theme.colors.white,
+  },
+  gridHint: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 12,
+    color: theme.colors.muted,
+  },
+  recentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  seeAllText: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 13,
+    color: theme.colors.sky,
+  },
+  recentSurface: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    overflow: 'hidden',
+  },
+  recentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.md,
+  },
+  recentRowBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: theme.colors.borderStrong,
+  },
+  recentTextGroup: {
+    flex: 1,
+  },
+  recentWord: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: 16,
+    color: theme.colors.white,
+  },
+  recentSyllables: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 12,
+    color: theme.colors.muted,
+    marginTop: 2,
+  },
+  resultSurface: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: theme.colors.glassBorder,
+    borderTopColor: theme.colors.glassHighlight,
+    padding: theme.spacing.lg,
+    ...theme.shadows.soft,
+  },
+  resultTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.sm,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: theme.colors.borderStrong,
   },
-  tryChipText: {
+  statusPillCorrect: {
+    borderColor: theme.colors.sky,
+  },
+  statusPillText: {
     fontFamily: theme.fonts.medium,
-    fontSize: 14,
+    fontSize: 12,
     color: theme.colors.cream,
   },
-  resultStack: {
-    gap: theme.spacing.xl,
-  },
-  wordBlock: {
-    paddingTop: theme.spacing.xs,
-  },
-  statusTag: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 13,
-    marginBottom: theme.spacing.xs,
-  },
-  statusCorrect: {
-    color: theme.colors.sky,
-  },
-  statusFixed: {
-    color: theme.colors.muted,
+  resetIconBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surfaceElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   correctedWord: {
     fontFamily: theme.fonts.bold,
-    fontSize: 42,
-    lineHeight: 48,
-    letterSpacing: -1.4,
-    color: theme.colors.cream,
+    fontSize: 38,
+    lineHeight: 44,
+    letterSpacing: -1.2,
+    color: theme.colors.white,
     marginBottom: theme.spacing.md,
   },
   chips: {
@@ -529,7 +781,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: theme.spacing.sm,
   },
-  pillAction: {
+  actionPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -537,112 +789,142 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderRadius: theme.radius.pill,
   },
-  pillCream: {
-    backgroundColor: theme.colors.cream,
+  actionPrimary: {
+    backgroundColor: theme.colors.white,
   },
-  pillDark: {
-    backgroundColor: theme.colors.surface,
+  actionSecondary: {
+    backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: theme.colors.borderStrong,
   },
-  pillActionDark: {
+  actionPrimaryText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     color: theme.colors.textOnLight,
   },
-  pillActionLight: {
+  actionSecondaryText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
     color: theme.colors.cream,
   },
-  bentoGrid: {
-    gap: theme.spacing.sm,
+  divider: {
+    height: 1,
+    backgroundColor: theme.colors.border,
+    marginVertical: theme.spacing.lg,
   },
-  bentoCard: {
-    padding: theme.spacing.lg,
+  dividerLight: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: theme.colors.borderStrong,
+    marginVertical: theme.spacing.md,
   },
-  bentoLabel: {
+  detailRow: {
+    gap: 4,
+  },
+  detailLabel: {
     fontFamily: theme.fonts.semiBold,
-    fontSize: 12,
-    color: theme.colors.mutedOnLight,
-    marginBottom: 6,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: theme.colors.muted,
   },
-  bentoBody: {
-    fontFamily: theme.fonts.medium,
-    fontSize: 16,
-    lineHeight: 23,
-    color: theme.colors.textOnLight,
-  },
-  bentoQuote: {
-    fontFamily: theme.fonts.medium,
+  detailValue: {
+    fontFamily: theme.fonts.regular,
     fontSize: 15,
     lineHeight: 22,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
+  },
+  detailExample: {
+    fontFamily: theme.fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.muted,
     fontStyle: 'italic',
   },
-  bentoTip: {
+  tipCallout: {
+    marginTop: theme.spacing.lg,
+    paddingLeft: theme.spacing.md,
+    borderLeftWidth: 3,
+    borderLeftColor: theme.colors.cobalt,
+    gap: 3,
+  },
+  tipLabel: {
     fontFamily: theme.fonts.semiBold,
-    fontSize: 16,
-    lineHeight: 23,
-    color: theme.colors.textOnLight,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: theme.colors.sky,
   },
-  errorCard: {
-    padding: theme.spacing.lg,
-  },
-  errorEyebrow: {
-    fontFamily: theme.fonts.bold,
-    fontSize: 12,
-    color: theme.colors.textOnLight,
-    marginBottom: 4,
-  },
-  errorText: {
+  tipValue: {
     fontFamily: theme.fonts.medium,
     fontSize: 15,
     lineHeight: 22,
-    color: theme.colors.textOnLight,
+    color: theme.colors.white,
   },
-  errorBtn: {
-    marginTop: theme.spacing.md,
-    alignSelf: 'flex-start',
-  },
-  skeletonWrap: {
+  errorSurface: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.peach,
+    padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
-  skeletonLine: {
-    backgroundColor: theme.colors.surfaceElevated,
-    borderRadius: theme.radius.md,
-  },
-  skeletonBig: {
-    height: 46,
-    width: '65%',
-  },
-  skeletonRow: {
+  errorRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: theme.spacing.sm,
   },
-  skeletonChip: {
-    height: 34,
-    width: 64,
+  errorText: {
+    flex: 1,
+    fontFamily: theme.fonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+    color: theme.colors.cream,
+  },
+  errorBtn: {
+    alignSelf: 'flex-start',
+  },
+  skeletonBlock: {
+    backgroundColor: theme.colors.surfaceElevated,
     borderRadius: theme.radius.sm,
+  },
+  skeletonWord: {
+    height: 40,
+    width: '62%',
+    marginBottom: theme.spacing.md,
+  },
+  skeletonChipsRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    marginBottom: theme.spacing.lg,
+  },
+  skeletonChip: {
+    height: 32,
+    width: 60,
   },
   skeletonChipWide: {
-    height: 34,
-    width: 82,
-    borderRadius: theme.radius.sm,
+    height: 32,
+    width: 78,
   },
-  skeletonCard: {
-    height: 82,
-    borderRadius: theme.radius.lg,
+  skeletonDivider: {
+    height: 1,
+    backgroundColor: theme.colors.border,
+    marginBottom: theme.spacing.md,
   },
-  skeletonCardShort: {
-    height: 68,
-    borderRadius: theme.radius.lg,
+  skeletonLineFull: {
+    height: 16,
+    width: '100%',
+    marginBottom: theme.spacing.sm,
+  },
+  skeletonLineMid: {
+    height: 16,
+    width: '72%',
   },
   toast: {
     position: 'absolute',
     bottom: 98,
     alignSelf: 'center',
-    backgroundColor: theme.colors.cream,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: theme.colors.white,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: 10,
     borderRadius: theme.radius.pill,
