@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { ImageSourcePropType } from 'react-native';
 
 export interface ChatPersona {
   id: string;
@@ -6,6 +7,7 @@ export interface ChatPersona {
   handle: string;
   role: string;
   avatarText: string;
+  avatarImage?: ImageSourcePropType;
   accent: 'pink' | 'sky' | 'lavender' | 'yellow' | 'cobalt';
   activeStatus: string;
   greeting: string;
