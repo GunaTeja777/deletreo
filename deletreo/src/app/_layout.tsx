@@ -47,6 +47,7 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: theme.colors.background },
           }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="chat/[personaId]" />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>

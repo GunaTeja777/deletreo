@@ -9,19 +9,12 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { ChatOrbIcon } from '@/components';
 import { theme } from '@/theme';
 
 const CIRCLE_SIZE = 48;
 const ROW_PADDING = 8;
-
-const TAB_ICONS: Record<
-  string,
-  { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap; label: string }
-> = {
-  index: { active: 'home', inactive: 'home-outline', label: 'Home' },
-  history: { active: 'bookmark', inactive: 'bookmark-outline', label: 'History' },
-  profile: { active: 'person', inactive: 'person-outline', label: 'Profile' },
-};
+const VISIBLE_TABS = ['index', 'chat', 'profile'] as const;
 
 type CustomTabBarProps = Parameters<NonNullable<Parameters<typeof Tabs>[0]['tabBar']>>[0];
 
@@ -30,18 +23,23 @@ function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProp
   const translateX = useSharedValue(0);
   const hasMeasured = useSharedValue(false);
 
+  const visibleRoutes = state.routes.filter((route) =>
+    (VISIBLE_TABS as readonly string[]).includes(route.name),
+  );
+  const activeRouteName = state.routes[state.index]?.name;
+  const activeVisibleIndex = visibleRoutes.findIndex((r) => r.name === activeRouteName);
+
   const bottomOffset = Math.max(insets.bottom, Platform.select({ ios: 16, default: 14 }));
   const useNativeGlass = isLiquidGlassAvailable();
-  const tabCount = state.routes.length;
-  const tabWidth = rowWidth > 0 ? rowWidth / tabCount : 0;
+  const tabCount = visibleRoutes.length;
+  const tabWidth = rowWidth > 0 && tabCount > 0 ? rowWidth / tabCount : 0;
 
   useEffect(() => {
-    if (tabWidth <= 0) return;
+    if (tabWidth <= 0 || activeVisibleIndex < 0) return;
 
-    const targetX = ROW_PADDING + state.index * tabWidth + (tabWidth - CIRCLE_SIZE) / 2;
+    const targetX = ROW_PADDING + activeVisibleIndex * tabWidth + (tabWidth - CIRCLE_SIZE) / 2;
 
     if (!hasMeasured.value) {
-      // Snap cleanly on initial render without an awkward entrance slide.
       translateX.value = targetX;
       hasMeasured.value = true;
     } else {
@@ -51,11 +49,13 @@ function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProp
         mass: 0.7,
       });
     }
-  }, [state.index, tabWidth, translateX, hasMeasured]);
+  }, [activeVisibleIndex, tabWidth, translateX, hasMeasured]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }],
   }));
+
+  const showStandardCircle = activeVisibleIndex >= 0 && activeRouteName !== 'chat';
 
   const innerContent = (
     <View
@@ -69,13 +69,16 @@ function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProp
       {rowWidth > 0 ? (
         <Animated.View
           pointerEvents="none"
-          style={[styles.slidingCircle, indicatorStyle]}
+          style={[
+            styles.slidingCircle,
+            !showStandardCircle && styles.hiddenIndicator,
+            indicatorStyle,
+          ]}
         />
       ) : null}
 
-      {state.routes.map((route, index) => {
-        const isFocused = state.index === index;
-        const iconConfig = TAB_ICONS[route.name] ?? TAB_ICONS.index;
+      {visibleRoutes.map((route) => {
+        const isFocused = route.name === activeRouteName;
 
         const onPress = () => {
           const event = emitter.emit({
@@ -92,15 +95,31 @@ function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProp
           <Pressable
             key={route.key}
             accessibilityRole="button"
-            accessibilityLabel={iconConfig.label}
+            accessibilityLabel={
+              route.name === 'index'
+                ? 'Home'
+                : route.name === 'chat'
+                  ? 'Messages'
+                  : 'Profile'
+            }
             accessibilityState={{ selected: isFocused }}
             onPress={onPress}
             style={styles.tabButton}>
-            <Ionicons
-              name={isFocused ? iconConfig.active : iconConfig.inactive}
-              size={22}
-              color={isFocused ? theme.colors.white : theme.colors.muted}
-            />
+            {route.name === 'chat' ? (
+              <ChatOrbIcon focused={isFocused} size={46} />
+            ) : route.name === 'index' ? (
+              <Ionicons
+                name={isFocused ? 'home' : 'home-outline'}
+                size={22}
+                color={isFocused ? theme.colors.white : theme.colors.muted}
+              />
+            ) : (
+              <Ionicons
+                name={isFocused ? 'person' : 'person-outline'}
+                size={22}
+                color={isFocused ? theme.colors.white : theme.colors.muted}
+              />
+            )}
           </Pressable>
         );
       })}
@@ -133,8 +152,9 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: theme.colors.background },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
-      <Tabs.Screen name="history" options={{ title: 'History' }} />
+      <Tabs.Screen name="chat" options={{ title: 'Messages' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="history" options={{ href: null, title: 'History' }} />
     </Tabs>
   );
 }
@@ -186,6 +206,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.glassBorder,
     borderTopColor: theme.colors.glassHighlight,
+  },
+  hiddenIndicator: {
+    opacity: 0,
   },
   tabButton: {
     flex: 1,

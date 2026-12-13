@@ -28,7 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SyllableChips } from '@/components';
 import { checkWord, type WordCheckResult } from '@/services/gemini';
-import { addHistoryItem, getHistory, type HistoryItem } from '@/services/history';
+import { addHistoryItem, getHistory } from '@/services/history';
 import { theme } from '@/theme';
 
 const FEATURED_WORD = {
@@ -79,7 +79,6 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WordCheckResult | null>(null);
   const [resultKey, setResultKey] = useState(0);
-  const [recentItems, setRecentItems] = useState<HistoryItem[]>([]);
   const [historyCount, setHistoryCount] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [missingApiKey, setMissingApiKey] = useState(false);
@@ -92,7 +91,6 @@ export default function HomeScreen() {
   const refreshHistory = useCallback(async () => {
     const items = await getHistory();
     setHistoryCount(items.length);
-    setRecentItems(items.slice(0, 3));
   }, []);
 
   useFocusEffect(
@@ -422,45 +420,6 @@ export default function HomeScreen() {
                   ))}
                 </View>
               </View>
-
-              {/* Recent Checks (only shows when history exists) */}
-              {recentItems.length > 0 ? (
-                <View style={styles.sectionBlock}>
-                  <View style={styles.recentHeader}>
-                    <Text style={styles.sectionHeader}>RECENT</Text>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => router.navigate('/history')}>
-                      <Text style={styles.seeAllText}>See all</Text>
-                    </Pressable>
-                  </View>
-                  <View style={styles.recentSurface}>
-                    {recentItems.map((item, idx) => (
-                      <Pressable
-                        key={item.id}
-                        accessibilityRole="button"
-                        onPress={() => {
-                          setInput(item.corrected);
-                          setLastQuery(item.input);
-                          setResult(item);
-                          setResultKey((prev) => prev + 1);
-                        }}
-                        style={[
-                          styles.recentRow,
-                          idx < recentItems.length - 1 && styles.recentRowBorder,
-                        ]}>
-                        <View style={styles.recentTextGroup}>
-                          <Text style={styles.recentWord}>{item.corrected}</Text>
-                          <Text style={styles.recentSyllables}>
-                            {item.syllables.join(' · ')}
-                          </Text>
-                        </View>
-                        <Ionicons name="chevron-forward" size={16} color={theme.colors.muted} />
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              ) : null}
             </View>
           ) : null}
         </ScrollView>
