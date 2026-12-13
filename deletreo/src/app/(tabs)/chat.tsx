@@ -17,24 +17,8 @@ import {
   CHAT_PERSONAS,
   getChatMessages,
   type ChatMessage,
-  type ChatPersona,
 } from '@/services/chat';
 import { theme } from '@/theme';
-
-function getAccentColor(accent: ChatPersona['accent']): string {
-  switch (accent) {
-    case 'pink':
-      return theme.colors.ringPink;
-    case 'sky':
-      return theme.colors.ringCyan;
-    case 'lavender':
-      return theme.colors.ringPurple;
-    case 'yellow':
-      return theme.colors.ringYellow;
-    case 'cobalt':
-      return theme.colors.ringBlue;
-  }
-}
 
 function formatShortTime(iso?: string): string {
   if (!iso) return 'now';
@@ -135,7 +119,6 @@ export default function ChatInboxScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.storiesRow}>
               {CHAT_PERSONAS.map((persona) => {
-                const ringColor = getAccentColor(persona.accent);
                 return (
                   <Pressable
                     key={persona.id}
@@ -143,7 +126,7 @@ export default function ChatInboxScreen() {
                     accessibilityLabel={`Chat with ${persona.name}`}
                     onPress={() => openChat(persona.id)}
                     style={styles.storyItem}>
-                    <View style={[styles.storyRing, { borderColor: ringColor }]}>
+                    <View style={styles.storyRing}>
                       <View style={styles.storyAvatar}>
                         {persona.avatarImage ? (
                           <Image
@@ -170,7 +153,6 @@ export default function ChatInboxScreen() {
           </View>
         }
         renderItem={({ item }) => {
-          const ringColor = getAccentColor(item.accent);
           const last = lastMessages[item.id];
           const preview = last
             ? last.sender === 'user'
@@ -184,7 +166,7 @@ export default function ChatInboxScreen() {
               accessibilityLabel={`Open chat with ${item.name}`}
               onPress={() => openChat(item.id)}
               style={styles.dmRow}>
-              <View style={[styles.dmRing, { borderColor: ringColor }]}>
+              <View style={styles.dmRing}>
                 <View style={styles.dmAvatar}>
                   {item.avatarImage ? (
                     <Image source={item.avatarImage} style={styles.dmAvatarImg} />
@@ -285,11 +267,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   storyRing: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 2,
-    padding: 3,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -342,11 +322,9 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   dmRing: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    padding: 2,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -22,25 +22,9 @@ import {
   getPersonaById,
   saveChatMessages,
   type ChatMessage,
-  type ChatPersona,
 } from '@/services/chat';
 import { chatWithPersona } from '@/services/gemini';
 import { theme } from '@/theme';
-
-function getAccentColor(accent: ChatPersona['accent']): string {
-  switch (accent) {
-    case 'pink':
-      return theme.colors.ringPink;
-    case 'sky':
-      return theme.colors.ringCyan;
-    case 'lavender':
-      return theme.colors.ringPurple;
-    case 'yellow':
-      return theme.colors.ringYellow;
-    case 'cobalt':
-      return theme.colors.ringBlue;
-  }
-}
 
 export default function PersonaChatScreen() {
   const { personaId } = useLocalSearchParams<{ personaId: string }>();
@@ -90,8 +74,6 @@ export default function PersonaChatScreen() {
       </SafeAreaView>
     );
   }
-
-  const ringColor = getAccentColor(persona.accent);
 
   const handleSend = async () => {
     const trimmed = input.trim();
@@ -171,7 +153,7 @@ export default function PersonaChatScreen() {
             <Ionicons name="chevron-back" size={26} color={theme.colors.white} />
           </Pressable>
 
-          <View style={[styles.headerRing, { borderColor: ringColor }]}>
+          <View style={styles.headerRing}>
             <View style={styles.headerAvatar}>
               {persona.avatarImage ? (
                 <Image source={persona.avatarImage} style={styles.headerAvatarImg} />
@@ -291,11 +273,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerRing: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 2,
-    padding: 2,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
   },
   headerAvatar: {
     flex: 1,
