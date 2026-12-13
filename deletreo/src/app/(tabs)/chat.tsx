@@ -3,6 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import {
   FlatList,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -144,7 +145,14 @@ export default function ChatInboxScreen() {
                     style={styles.storyItem}>
                     <View style={[styles.storyRing, { borderColor: ringColor }]}>
                       <View style={styles.storyAvatar}>
-                        <Text style={styles.storyInitial}>{persona.avatarText}</Text>
+                        {persona.avatarImage ? (
+                          <Image
+                            source={persona.avatarImage}
+                            style={styles.storyAvatarImg}
+                          />
+                        ) : (
+                          <Text style={styles.storyInitial}>{persona.avatarText}</Text>
+                        )}
                       </View>
                       {persona.activeStatus === 'Active now' ? (
                         <View style={styles.onlineDotSmall} />
@@ -178,7 +186,11 @@ export default function ChatInboxScreen() {
               style={styles.dmRow}>
               <View style={[styles.dmRing, { borderColor: ringColor }]}>
                 <View style={styles.dmAvatar}>
-                  <Text style={styles.dmInitial}>{item.avatarText}</Text>
+                  {item.avatarImage ? (
+                    <Image source={item.avatarImage} style={styles.dmAvatarImg} />
+                  ) : (
+                    <Text style={styles.dmInitial}>{item.avatarText}</Text>
+                  )}
                 </View>
                 {item.activeStatus === 'Active now' ? (
                   <View style={styles.onlineDot} />
@@ -285,9 +297,14 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     borderRadius: 28,
+    overflow: 'hidden',
     backgroundColor: theme.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  storyAvatarImg: {
+    width: '100%',
+    height: '100%',
   },
   storyInitial: {
     fontFamily: theme.fonts.bold,
@@ -337,9 +354,14 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     borderRadius: 26,
+    overflow: 'hidden',
     backgroundColor: theme.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dmAvatarImg: {
+    width: '100%',
+    height: '100%',
   },
   dmInitial: {
     fontFamily: theme.fonts.bold,

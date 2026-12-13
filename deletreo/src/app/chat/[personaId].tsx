@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -172,7 +173,11 @@ export default function PersonaChatScreen() {
 
           <View style={[styles.headerRing, { borderColor: ringColor }]}>
             <View style={styles.headerAvatar}>
-              <Text style={styles.headerInitial}>{persona.avatarText}</Text>
+              {persona.avatarImage ? (
+                <Image source={persona.avatarImage} style={styles.headerAvatarImg} />
+              ) : (
+                <Text style={styles.headerInitial}>{persona.avatarText}</Text>
+              )}
             </View>
           </View>
 
@@ -295,9 +300,14 @@ const styles = StyleSheet.create({
   headerAvatar: {
     flex: 1,
     borderRadius: 17,
+    overflow: 'hidden',
     backgroundColor: theme.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  headerAvatarImg: {
+    width: '100%',
+    height: '100%',
   },
   headerInitial: {
     fontFamily: theme.fonts.bold,
