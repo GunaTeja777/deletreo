@@ -1,3 +1,4 @@
+import type { ChatMessage, ChatPersona } from './chat';
 import { getGeminiApiKey, getSelectedModel, type GeminiModel } from './settings';
 
 const GEMINI_API_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -267,6 +268,108 @@ export async function checkWord(input: string): Promise<WordCheckResult> {
 
   const text = extractResponseText(payload);
   return parseAndValidateWordResult(text, word);
+}
+
+export interface PersonaReply {
+  reply: string;
+  correction: string;
+}
+
+const PERSONA_REPLY_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    reply: {
+      type: 'STRING',
+      description: 'Short in-character reply to the user message (1-2 sentences).',
+    },
+    correction: {
+      type: 'STRING',
+      description:
+        'If the user made a spelling or grammar mistake, a very short friendly fix (e.g. "recieve -> receive"). Empty string if none.',
+    },
+  },
+  required: ['reply', 'correction'],
+};
+
+/**
+ * Send a chat message to a persona using Gemini REST API.
+ * Replies in character and optionally flags a short spelling fix.
+ */
+export async function chatWithPersona(
+  persona: ChatPersona,
+  history: ChatMessage[],
+  userText: string,
+): Promise<PersonaReply> {
+  const trimmed = userText.trim();
+  if (!trimmed) {
+    throw new Error('Type a message first.');
+  }
+
+  const apiKey = await getGeminiApiKey();
+  if (!apiKey) {
+    throw new Error('No Gemini API key saved. Add your key in Profile.');
+  }
+
+  const model = await getSelectedModel();
+  const endpoint = `${GEMINI_API_BASE_URL}/${model}:generateContent`;
+
+  const recentTurns = history
+    .slice(-8)
+    .map((m) => `${m.sender === 'user' ? 'User' : persona.name}: ${m.text}`)
+    .join('\n');
+
+  const prompt = [
+    `You are ${persona.name} (${persona.role}).`,
+    `Style: ${persona.systemStyle}`,
+    'Also notice if the user misspelled a word or made an obvious grammar slip.',
+    'Keep "correction" empty "" if their message was fine, otherwise write one ultra-short note like: recieve -> receive.',
+    '',
+    recentTurns ? `Recent chat:\n${recentTurns}\n` : '',
+    `User just sent: "${trimmed}"`,
+  ].join('\n');
+
+  let response: Response;
+  try {
+    response = await fetchWithTimeout(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: PERSONA_REPLY_SCHEMA,
+        },
+      }),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error('Request timed out. Please try again.');
+    }
+    throw new Error('No internet connection. Check your network and try again.');
+  }
+
+  if (!response.ok) {
+    throw new Error(await getHttpErrorMessage(response, model));
+  }
+
+  const payload: unknown = await response.json();
+  const rawText = extractResponseText(payload);
+
+  try {
+    const parsed = JSON.parse(rawText) as { reply?: unknown; correction?: unknown };
+    if (typeof parsed.reply !== 'string' || !parsed.reply.trim()) {
+      throw new Error('Empty reply');
+    }
+    return {
+      reply: parsed.reply.trim(),
+      correction: typeof parsed.correction === 'string' ? parsed.correction.trim() : '',
+    };
+  } catch {
+    throw new Error('Could not read reply. Please try again.');
+  }
 }
 
 /**

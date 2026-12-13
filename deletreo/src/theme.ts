@@ -34,6 +34,15 @@ export const colors = {
   glassHighlight: 'rgba(255, 255, 255, 0.28)',
   glassActivePill: 'rgba(255, 255, 255, 0.14)',
 
+  // Chat orb & Instagram DM ring accents
+  ringCyan: '#22D3EE',
+  ringPink: '#EC4899',
+  ringYellow: '#EAB308',
+  ringPurple: '#A855F7',
+  ringBlue: '#3B82F6',
+  orbBg: '#09090B',
+  onlineDot: '#22C55E',
+
   // Status
   error: '#FF5C5C',
   success: '#60A5FA',
