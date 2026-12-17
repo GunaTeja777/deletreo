@@ -5,21 +5,20 @@ import { theme } from '@/theme';
 
 export interface CardProps {
   children: ReactNode;
-  variant?: 'dark' | 'cream' | 'lavender' | 'sky' | 'peach';
+  variant?: 'surface' | 'sand' | 'quillSoft' | 'ink';
   style?: StyleProp<ViewStyle>;
   padded?: boolean;
 }
 
-export function Card({ children, variant = 'dark', style, padded = true }: CardProps) {
+export function Card({ children, variant = 'surface', style, padded = true }: CardProps) {
   return (
     <View
       style={[
         styles.card,
-        variant === 'dark' && styles.dark,
-        variant === 'cream' && styles.cream,
-        variant === 'lavender' && styles.lavender,
-        variant === 'sky' && styles.sky,
-        variant === 'peach' && styles.peach,
+        variant === 'surface' && styles.surface,
+        variant === 'sand' && styles.sand,
+        variant === 'quillSoft' && styles.quillSoft,
+        variant === 'ink' && styles.ink,
         padded && styles.padded,
         style,
       ]}>
@@ -32,22 +31,23 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: theme.radius.lg,
   },
-  dark: {
+  surface: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
-  cream: {
-    backgroundColor: theme.colors.cream,
+  sand: {
+    backgroundColor: theme.colors.sand,
+    borderWidth: 1,
+    borderColor: theme.colors.borderStrong,
   },
-  lavender: {
-    backgroundColor: theme.colors.lavender,
+  quillSoft: {
+    backgroundColor: theme.colors.quillSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.borderStrong,
   },
-  sky: {
-    backgroundColor: theme.colors.sky,
-  },
-  peach: {
-    backgroundColor: theme.colors.peach,
+  ink: {
+    backgroundColor: theme.colors.ink,
   },
   padded: {
     padding: theme.spacing.lg,

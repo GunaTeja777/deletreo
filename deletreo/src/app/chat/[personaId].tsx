@@ -150,7 +150,7 @@ export default function PersonaChatScreen() {
             hitSlop={10}
             onPress={() => router.back()}
             style={styles.backBtn}>
-            <Ionicons name="chevron-back" size={26} color={theme.colors.white} />
+            <Ionicons name="chevron-back" size={26} color={theme.colors.ink} />
           </Pressable>
 
           <View style={styles.headerRing}>
@@ -197,7 +197,7 @@ export default function PersonaChatScreen() {
 
                 {item.correction ? (
                   <View style={styles.correctionPill}>
-                    <Ionicons name="sparkles" size={11} color={theme.colors.sky} />
+                    <Ionicons name="sparkles" size={11} color={theme.colors.quillDark} />
                     <Text style={styles.correctionText}>{item.correction}</Text>
                   </View>
                 ) : null}
@@ -240,7 +240,7 @@ export default function PersonaChatScreen() {
               disabled={!input.trim() || sending}
               onPress={handleSend}
               style={[styles.sendBtn, !input.trim() && styles.sendBtnDisabled]}>
-              <Ionicons name="arrow-up" size={18} color={theme.colors.white} />
+              <Ionicons name="arrow-up" size={18} color={theme.colors.cream} />
             </Pressable>
           </View>
         </View>
@@ -264,6 +264,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: theme.colors.borderStrong,
+    backgroundColor: theme.colors.background,
     gap: theme.spacing.sm,
   },
   backBtn: {
@@ -292,7 +293,7 @@ const styles = StyleSheet.create({
   headerInitial: {
     fontFamily: theme.fonts.bold,
     fontSize: 15,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   headerText: {
     flex: 1,
@@ -300,7 +301,7 @@ const styles = StyleSheet.create({
   headerName: {
     fontFamily: theme.fonts.bold,
     fontSize: 16,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   headerSub: {
     fontFamily: theme.fonts.regular,
@@ -330,14 +331,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   userBubble: {
-    backgroundColor: theme.colors.cobalt,
+    backgroundColor: theme.colors.ink,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 20,
     borderBottomRightRadius: 6,
   },
   personaBubble: {
-    backgroundColor: theme.colors.surfaceElevated,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 20,
@@ -347,13 +350,13 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.regular,
     fontSize: 15,
     lineHeight: 21,
-    color: theme.colors.white,
+    color: theme.colors.cream,
   },
   personaText: {
     fontFamily: theme.fonts.regular,
     fontSize: 15,
     lineHeight: 21,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   correctionPill: {
     flexDirection: 'row',
@@ -362,14 +365,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
     borderColor: theme.colors.borderStrong,
   },
   correctionText: {
     fontFamily: theme.fonts.medium,
     fontSize: 12,
-    color: theme.colors.sky,
+    color: theme.colors.quillDark,
   },
   typingRow: {
     flexDirection: 'row',
@@ -387,13 +390,13 @@ const styles = StyleSheet.create({
     padding: theme.spacing.sm,
     borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: theme.colors.peach,
+    borderColor: theme.colors.error,
     backgroundColor: theme.colors.surface,
   },
   errorText: {
     fontFamily: theme.fonts.medium,
     fontSize: 13,
-    color: theme.colors.peach,
+    color: theme.colors.error,
   },
   composerWrap: {
     paddingHorizontal: theme.spacing.md,
@@ -404,7 +407,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: theme.colors.borderStrong,
     borderRadius: theme.radius.pill,
     paddingLeft: theme.spacing.md,
     paddingRight: 5,
@@ -414,14 +417,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: theme.fonts.regular,
     fontSize: 15,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     paddingVertical: theme.spacing.sm,
   },
   sendBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: theme.colors.cobalt,
+    backgroundColor: theme.colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -439,6 +442,6 @@ const styles = StyleSheet.create({
   },
   backLink: {
     fontFamily: theme.fonts.semiBold,
-    color: theme.colors.sky,
+    color: theme.colors.quillDark,
   },
 });

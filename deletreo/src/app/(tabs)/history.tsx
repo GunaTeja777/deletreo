@@ -165,7 +165,7 @@ export default function HistoryScreen() {
               <Ionicons
                 name={item.starred ? 'star' : 'star-outline'}
                 size={20}
-                color={item.starred ? theme.colors.lavender : theme.colors.muted}
+                color={item.starred ? theme.colors.quill : theme.colors.muted}
               />
             </Pressable>
 
@@ -319,7 +319,7 @@ export default function HistoryScreen() {
                     <Ionicons
                       name={selectedItem.starred ? 'star' : 'star-outline'}
                       size={19}
-                      color={selectedItem.starred ? theme.colors.lavender : theme.colors.cream}
+                      color={selectedItem.starred ? theme.colors.quill : theme.colors.ink}
                     />
                   </Pressable>
                   <Pressable
@@ -328,7 +328,7 @@ export default function HistoryScreen() {
                     hitSlop={8}
                     onPress={closeModal}
                     style={styles.modalCircle}>
-                    <Ionicons name="close" size={20} color={theme.colors.cream} />
+                    <Ionicons name="close" size={20} color={theme.colors.ink} />
                   </Pressable>
                 </View>
               </View>
@@ -352,7 +352,7 @@ export default function HistoryScreen() {
                     <Ionicons
                       name="volume-medium-outline"
                       size={18}
-                      color={theme.colors.textOnLight}
+                      color={theme.colors.cream}
                     />
                     <Text style={styles.pillActionDark}>hear it</Text>
                   </Pressable>
@@ -363,7 +363,7 @@ export default function HistoryScreen() {
                     <Ionicons
                       name={copiedModal ? 'checkmark' : 'copy-outline'}
                       size={16}
-                      color={copiedModal ? theme.colors.sky : theme.colors.cream}
+                      color={copiedModal ? theme.colors.success : theme.colors.ink}
                     />
                     <Text style={styles.pillActionLight}>
                       {copiedModal ? 'copied' : 'copy'}
@@ -372,17 +372,17 @@ export default function HistoryScreen() {
                 </View>
 
                 <View style={styles.modalBento}>
-                  <Card variant="lavender">
+                  <Card variant="surface">
                     <Text style={styles.bentoLabel}>meaning</Text>
                     <Text style={styles.bentoBody}>{selectedItem.meaning}</Text>
                   </Card>
 
-                  <Card variant="sky">
+                  <Card variant="sand">
                     <Text style={styles.bentoLabel}>in a sentence</Text>
                     <Text style={styles.bentoQuote}>“{selectedItem.example}”</Text>
                   </Card>
 
-                  <Card variant="cream">
+                  <Card variant="quillSoft">
                     <Text style={styles.bentoLabel}>memory hack</Text>
                     <Text style={styles.bentoTip}>{selectedItem.tip}</Text>
                   </Card>
@@ -431,20 +431,20 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.borderStrong,
   },
   filterPillAll: {
-    backgroundColor: theme.colors.cream,
-    borderColor: theme.colors.cream,
+    backgroundColor: theme.colors.ink,
+    borderColor: theme.colors.ink,
   },
   filterPillStarred: {
-    backgroundColor: theme.colors.lavender,
-    borderColor: theme.colors.lavender,
+    backgroundColor: theme.colors.quill,
+    borderColor: theme.colors.quill,
   },
   filterPillText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   filterPillTextActive: {
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
   searchBox: {
     flexDirection: 'row',
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: theme.fonts.regular,
     fontSize: 15,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
     paddingVertical: theme.spacing.sm,
   },
   hairline: {
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
     letterSpacing: -0.4,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   rowDate: {
     fontFamily: theme.fonts.regular,
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   swipeDelete: {
-    backgroundColor: theme.colors.peach,
+    backgroundColor: theme.colors.error,
     justifyContent: 'center',
     alignItems: 'center',
     width: 68,
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   modalStatusOk: {
-    color: theme.colors.sky,
+    color: theme.colors.success,
   },
   modalStatusFix: {
     color: theme.colors.muted,
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     fontSize: 36,
     lineHeight: 42,
     letterSpacing: -1,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
     marginBottom: theme.spacing.md,
   },
   modalChips: {
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   pillCream: {
-    backgroundColor: theme.colors.cream,
+    backgroundColor: theme.colors.ink,
   },
   pillDark: {
     backgroundColor: theme.colors.surface,
@@ -622,12 +622,12 @@ const styles = StyleSheet.create({
   pillActionDark: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
   pillActionLight: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   modalBento: {
     gap: theme.spacing.sm,

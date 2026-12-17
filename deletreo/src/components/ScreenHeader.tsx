@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 36,
     letterSpacing: -1,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   subtitle: {
     ...theme.typography.caption,

@@ -23,7 +23,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'ghost' | 'dark' | 'cream' | 'cobalt';
+  variant?: 'primary' | 'ghost' | 'dark' | 'cream' | 'quill';
   disabled?: boolean;
   loading?: boolean;
   leftIcon?: ReactNode;
@@ -61,7 +61,7 @@ export function Button({
   const handlePress = () => {
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(
-        variant === 'primary' || variant === 'cobalt'
+        variant === 'primary' || variant === 'quill'
           ? Haptics.ImpactFeedbackStyle.Medium
           : Haptics.ImpactFeedbackStyle.Light,
       ).catch(() => {});
@@ -69,7 +69,7 @@ export function Button({
     onPress();
   };
 
-  const isLightSurface = variant === 'cream';
+  const isLightSurface = variant === 'cream' || variant === 'ghost';
 
   return (
     <AnimatedPressable
@@ -82,10 +82,9 @@ export function Button({
       onPressOut={handlePressOut}
       style={[
         styles.base,
-        variant === 'primary' && styles.primary,
+        (variant === 'primary' || variant === 'dark') && styles.ink,
+        variant === 'quill' && styles.quill,
         variant === 'cream' && styles.cream,
-        variant === 'cobalt' && styles.cobalt,
-        variant === 'dark' && styles.dark,
         variant === 'ghost' && styles.ghost,
         fullWidth && styles.fullWidth,
         isDisabled && styles.disabled,
@@ -95,7 +94,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={isLightSurface ? theme.colors.textOnLight : theme.colors.text}
+          color={isLightSurface ? theme.colors.ink : theme.colors.cream}
         />
       ) : (
         <View style={styles.content}>
@@ -122,22 +121,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: {
-    backgroundColor: theme.colors.cobalt,
+  ink: {
+    backgroundColor: theme.colors.ink,
+  },
+  quill: {
+    backgroundColor: theme.colors.quill,
   },
   cream: {
-    backgroundColor: theme.colors.cream,
-  },
-  cobalt: {
-    backgroundColor: theme.colors.cobalt,
-  },
-  dark: {
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   ghost: {
     backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderStrong,
   },
   fullWidth: {
     width: '100%',
@@ -160,9 +158,9 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   labelDark: {
-    color: theme.colors.textOnLight,
+    color: theme.colors.ink,
   },
   labelLight: {
-    color: theme.colors.text,
+    color: theme.colors.cream,
   },
 });

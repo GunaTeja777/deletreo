@@ -111,13 +111,13 @@ function GlassTabBar({ state, emitter, navigateToTab, insets }: CustomTabBarProp
               <Ionicons
                 name={isFocused ? 'home' : 'home-outline'}
                 size={22}
-                color={isFocused ? theme.colors.white : theme.colors.muted}
+                color={isFocused ? theme.colors.ink : theme.colors.muted}
               />
             ) : (
               <Ionicons
                 name={isFocused ? 'person' : 'person-outline'}
                 size={22}
-                color={isFocused ? theme.colors.white : theme.colors.muted}
+                color={isFocused ? theme.colors.ink : theme.colors.muted}
               />
             )}
           </Pressable>

@@ -49,7 +49,7 @@ function LoadingPulse() {
 
   useEffect(() => {
     opacity.value = withRepeat(
-      withSequence(withTiming(0.8, { duration: 600 }), withTiming(0.35, { duration: 600 })),
+      withSequence(withTiming(0.85, { duration: 600 }), withTiming(0.35, { duration: 600 })),
       -1,
       false,
     );
@@ -183,7 +183,6 @@ export default function HomeScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          {/* Kept DELETREO wordmark */}
           <View style={styles.brandHeader}>
             <Pressable
               accessibilityRole="header"
@@ -201,12 +200,11 @@ export default function HomeScreen() {
               accessibilityLabel={`${historyCount} saved words`}
               onPress={() => router.navigate('/history')}
               style={styles.countPill}>
-              <Ionicons name="bookmark" size={12} color={theme.colors.sky} />
+              <Ionicons name="bookmark" size={12} color={theme.colors.quillDark} />
               <Text style={styles.countPillText}>{historyCount}</Text>
             </Pressable>
           </View>
 
-          {/* Compact Hero Headline */}
           <View style={styles.heroIntro}>
             <Text style={styles.heroTitle}>Spell it right.</Text>
             <Text style={styles.heroSubtitle}>
@@ -214,7 +212,6 @@ export default function HomeScreen() {
             </Text>
           </View>
 
-          {/* Sleek glass-rimmed search bar */}
           <View style={styles.searchBar}>
             <Ionicons name="search" size={19} color={theme.colors.muted} style={styles.searchIcon} />
             <TextInput
@@ -258,9 +255,9 @@ export default function HomeScreen() {
               onPress={() => runCheck(input)}
               style={styles.submitBtn}>
               {loading ? (
-                <ActivityIndicator size="small" color={theme.colors.textOnLight} />
+                <ActivityIndicator size="small" color={theme.colors.cream} />
               ) : (
-                <Ionicons name="arrow-up" size={20} color={theme.colors.textOnLight} />
+                <Ionicons name="arrow-up" size={20} color={theme.colors.cream} />
               )}
             </Pressable>
           </View>
@@ -273,14 +270,14 @@ export default function HomeScreen() {
                 <Ionicons
                   name={missingApiKey ? 'key-outline' : 'alert-circle-outline'}
                   size={20}
-                  color={theme.colors.peach}
+                  color={theme.colors.error}
                 />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
               {missingApiKey ? (
                 <Button
                   title="Add key in Profile"
-                  variant="cream"
+                  variant="primary"
                   onPress={() => router.navigate('/profile')}
                   style={styles.errorBtn}
                 />
@@ -298,7 +295,7 @@ export default function HomeScreen() {
                   <Ionicons
                     name={result.wasCorrect ? 'checkmark-circle' : 'sparkles'}
                     size={13}
-                    color={result.wasCorrect ? theme.colors.sky : theme.colors.lavender}
+                    color={result.wasCorrect ? theme.colors.success : theme.colors.quillDark}
                   />
                   <Text style={styles.statusPillText}>
                     {result.wasCorrect ? 'Correct spelling' : `From "${lastQuery}"`}
@@ -338,7 +335,7 @@ export default function HomeScreen() {
                   <Ionicons
                     name={isSpeaking ? 'volume-high' : 'volume-medium-outline'}
                     size={18}
-                    color={theme.colors.textOnLight}
+                    color={theme.colors.cream}
                   />
                   <Text style={styles.actionPrimaryText}>
                     {isSpeaking ? 'Speaking...' : 'Listen'}
@@ -350,7 +347,7 @@ export default function HomeScreen() {
                   accessibilityLabel="Copy word"
                   onPress={handleCopy}
                   style={[styles.actionPill, styles.actionSecondary]}>
-                  <Ionicons name="copy-outline" size={16} color={theme.colors.cream} />
+                  <Ionicons name="copy-outline" size={16} color={theme.colors.ink} />
                   <Text style={styles.actionSecondaryText}>Copy</Text>
                 </Pressable>
               </View>
@@ -378,7 +375,6 @@ export default function HomeScreen() {
 
           {!loading && !result && !errorMessage ? (
             <View style={styles.idleContent}>
-              {/* Featured Word Glass Card */}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -389,7 +385,7 @@ export default function HomeScreen() {
                 <View style={styles.featuredTop}>
                   <Text style={styles.featuredEyebrow}>TRY THIS WORD</Text>
                   <View style={styles.featuredArrow}>
-                    <Ionicons name="arrow-forward" size={15} color={theme.colors.textOnLight} />
+                    <Ionicons name="arrow-forward" size={15} color={theme.colors.cream} />
                   </View>
                 </View>
                 <Text style={styles.featuredWord}>{FEATURED_WORD.word}</Text>
@@ -397,7 +393,6 @@ export default function HomeScreen() {
                 <Text style={styles.featuredHint}>{FEATURED_WORD.hint}</Text>
               </Pressable>
 
-              {/* 2x2 Quick Try Grid */}
               <View style={styles.sectionBlock}>
                 <Text style={styles.sectionHeader}>TRICKY CLASSICS</Text>
                 <View style={styles.grid}>
@@ -431,7 +426,7 @@ export default function HomeScreen() {
           exiting={FadeOut.duration(160)}
           pointerEvents="none"
           style={styles.toast}>
-          <Ionicons name="checkmark" size={16} color={theme.colors.textOnLight} />
+          <Ionicons name="checkmark" size={16} color={theme.colors.cream} />
           <Text style={styles.toastText}>Copied</Text>
         </Animated.View>
       ) : null}
@@ -465,7 +460,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   wordmarkBox: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.ink,
     paddingHorizontal: theme.spacing.sm,
     paddingVertical: 1,
     borderRadius: 4,
@@ -475,14 +470,14 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 34,
     letterSpacing: 0.8,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
   wordmarkOutlineText: {
     fontFamily: theme.fonts.display,
     fontSize: 30,
     lineHeight: 34,
     letterSpacing: 0.8,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     paddingLeft: 2,
   },
   countPill: {
@@ -492,15 +487,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.glassFill,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
-    borderTopColor: theme.colors.glassHighlight,
+    borderColor: theme.colors.border,
   },
   countPillText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   heroIntro: {
     gap: 4,
@@ -510,7 +504,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     lineHeight: 38,
     letterSpacing: -1,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   heroSubtitle: {
     fontFamily: theme.fonts.regular,
@@ -523,8 +517,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
-    borderTopColor: theme.colors.glassHighlight,
+    borderColor: theme.colors.borderStrong,
     borderRadius: theme.radius.pill,
     paddingLeft: theme.spacing.md,
     paddingRight: 6,
@@ -538,7 +531,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: theme.fonts.medium,
     fontSize: 17,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     paddingVertical: theme.spacing.md,
   },
   clearBtn: {
@@ -551,7 +544,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -564,8 +557,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.xl,
     padding: theme.spacing.lg,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
-    borderTopColor: theme.colors.glassHighlight,
+    borderColor: theme.colors.border,
     ...theme.shadows.soft,
   },
   featuredTop: {
@@ -578,13 +570,13 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.semiBold,
     fontSize: 11,
     letterSpacing: 1.1,
-    color: theme.colors.sky,
+    color: theme.colors.quillDark,
   },
   featuredArrow: {
     width: 30,
     height: 30,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.quill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -593,13 +585,13 @@ const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 34,
     letterSpacing: -0.7,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     marginBottom: 4,
   },
   featuredSyllables: {
     fontFamily: theme.fonts.medium,
     fontSize: 14,
-    color: theme.colors.lavender,
+    color: theme.colors.quillDark,
     marginBottom: theme.spacing.sm,
   },
   featuredHint: {
@@ -634,61 +626,18 @@ const styles = StyleSheet.create({
   gridWord: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 16,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   gridHint: {
     fontFamily: theme.fonts.regular,
     fontSize: 12,
     color: theme.colors.muted,
   },
-  recentHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  seeAllText: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 13,
-    color: theme.colors.sky,
-  },
-  recentSurface: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    overflow: 'hidden',
-  },
-  recentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.md,
-  },
-  recentRowBorder: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: theme.colors.borderStrong,
-  },
-  recentTextGroup: {
-    flex: 1,
-  },
-  recentWord: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 16,
-    color: theme.colors.white,
-  },
-  recentSyllables: {
-    fontFamily: theme.fonts.regular,
-    fontSize: 12,
-    color: theme.colors.muted,
-    marginTop: 2,
-  },
   resultSurface: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.xl,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
-    borderTopColor: theme.colors.glassHighlight,
+    borderColor: theme.colors.border,
     padding: theme.spacing.lg,
     ...theme.shadows.soft,
   },
@@ -707,15 +656,15 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: theme.colors.borderStrong,
+    borderColor: theme.colors.border,
   },
   statusPillCorrect: {
-    borderColor: theme.colors.sky,
+    borderColor: theme.colors.success,
   },
   statusPillText: {
     fontFamily: theme.fonts.medium,
     fontSize: 12,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   resetIconBtn: {
     width: 32,
@@ -730,7 +679,7 @@ const styles = StyleSheet.create({
     fontSize: 38,
     lineHeight: 44,
     letterSpacing: -1.2,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     marginBottom: theme.spacing.md,
   },
   chips: {
@@ -749,7 +698,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   actionPrimary: {
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.ink,
   },
   actionSecondary: {
     backgroundColor: theme.colors.surfaceElevated,
@@ -759,12 +708,12 @@ const styles = StyleSheet.create({
   actionPrimaryText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
   actionSecondaryText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 14,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   divider: {
     height: 1,
@@ -789,7 +738,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.regular,
     fontSize: 15,
     lineHeight: 22,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   detailExample: {
     fontFamily: theme.fonts.regular,
@@ -802,26 +751,26 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.lg,
     paddingLeft: theme.spacing.md,
     borderLeftWidth: 3,
-    borderLeftColor: theme.colors.cobalt,
+    borderLeftColor: theme.colors.quill,
     gap: 3,
   },
   tipLabel: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 11,
     letterSpacing: 1,
-    color: theme.colors.sky,
+    color: theme.colors.quillDark,
   },
   tipValue: {
     fontFamily: theme.fonts.medium,
     fontSize: 15,
     lineHeight: 22,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   errorSurface: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: theme.colors.peach,
+    borderColor: theme.colors.error,
     padding: theme.spacing.lg,
     gap: theme.spacing.md,
   },
@@ -835,7 +784,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   errorBtn: {
     alignSelf: 'flex-start',
@@ -883,7 +832,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.ink,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: 10,
     borderRadius: theme.radius.pill,
@@ -892,6 +841,6 @@ const styles = StyleSheet.create({
   toastText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
 });

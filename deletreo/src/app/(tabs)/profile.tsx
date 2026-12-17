@@ -166,8 +166,8 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}>
           <ScreenHeader title="profile" />
 
-          {/* Cream keycard — feels tactile and real */}
-          <Card variant="cream" style={styles.keyCard}>
+          {/* White keycard on warm parchment */}
+          <Card variant="surface" style={styles.keyCard}>
             <View style={styles.cardTopRow}>
               <Text style={styles.keyLabel}>Gemini API key</Text>
               <View style={[styles.dotBadge, hasSavedKey && styles.dotBadgeSaved]}>
@@ -267,19 +267,19 @@ export default function ProfileScreen() {
                     onPress={() => handleSelectModel(model)}
                     style={[
                       styles.modelPill,
-                      isSelected && (isDefault ? styles.modelCobalt : styles.modelLavender),
+                      isSelected && (isDefault ? styles.modelInk : styles.modelQuill),
                     ]}>
                     <Text
                       style={[
                         styles.modelText,
-                        isSelected && (isDefault ? styles.modelTextCobalt : styles.modelTextActive),
+                        isSelected && styles.modelTextActive,
                       ]}>
                       {model}
                     </Text>
                     <Text
                       style={[
                         styles.modelSub,
-                        isSelected && (isDefault ? styles.modelSubCobalt : styles.modelSubActive),
+                        isSelected && styles.modelSubActive,
                       ]}>
                       {isDefault ? 'default · fast' : 'deeper'}
                     </Text>
@@ -293,7 +293,7 @@ export default function ProfileScreen() {
           <View style={styles.section}>
             <Button
               title="Test key"
-              variant="cobalt"
+              variant="quill"
               fullWidth
               loading={testing}
               disabled={saving || removing || (!apiKeyInput.trim() && !hasSavedKey)}
@@ -351,10 +351,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: theme.radius.pill,
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.surfaceElevated,
   },
   dotBadgeSaved: {
-    backgroundColor: theme.colors.sky,
+    backgroundColor: theme.colors.quillSoft,
   },
   statusDot: {
     width: 7,
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.white,
+    backgroundColor: theme.colors.background,
     borderRadius: theme.radius.md,
     borderWidth: 1,
     borderColor: theme.colors.borderStrong,
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
   linkText: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 13,
-    color: theme.colors.cobalt,
+    color: theme.colors.quillDark,
     textDecorationLine: 'underline',
   },
   inlineFeedback: {
@@ -426,10 +426,10 @@ const styles = StyleSheet.create({
     color: theme.colors.error,
   },
   fbSuccessDark: {
-    color: theme.colors.sky,
+    color: theme.colors.success,
   },
   fbErrorDark: {
-    color: theme.colors.peach,
+    color: theme.colors.error,
   },
   btnRow: {
     flexDirection: 'row',
@@ -458,24 +458,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.borderStrong,
   },
-  modelCobalt: {
-    backgroundColor: theme.colors.cobalt,
-    borderColor: theme.colors.cobalt,
+  modelInk: {
+    backgroundColor: theme.colors.ink,
+    borderColor: theme.colors.ink,
   },
-  modelLavender: {
-    backgroundColor: theme.colors.lavender,
-    borderColor: theme.colors.lavender,
+  modelQuill: {
+    backgroundColor: theme.colors.quill,
+    borderColor: theme.colors.quill,
   },
   modelText: {
     fontFamily: theme.fonts.bold,
     fontSize: 15,
-    color: theme.colors.cream,
-  },
-  modelTextCobalt: {
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   modelTextActive: {
-    color: theme.colors.textOnLight,
+    color: theme.colors.cream,
   },
   modelSub: {
     fontFamily: theme.fonts.medium,
@@ -483,11 +480,8 @@ const styles = StyleSheet.create({
     color: theme.colors.muted,
     marginTop: 2,
   },
-  modelSubCobalt: {
-    color: theme.colors.sky,
-  },
   modelSubActive: {
-    color: theme.colors.mutedOnLight,
+    color: theme.colors.quillSoft,
   },
   testMessage: {
     fontFamily: theme.fonts.medium,

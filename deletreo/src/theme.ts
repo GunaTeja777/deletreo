@@ -1,51 +1,53 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
-  // Core canvas & surfaces (ink dark + warm cream)
-  background: '#0E0E10',
-  surface: '#16161A',
-  surfaceElevated: '#222228',
-  cream: '#F6F4EE',
+  // Core canvas & surfaces (matched to the parchment + espresso + quill logo)
+  background: '#F9EBDC',
+  surface: '#FFFFFF',
+  surfaceElevated: '#F1DFCC',
+  cream: '#FFF9F2',
   white: '#FFFFFF',
 
-  // Gen-Z accent pops (zero green/lime — cobalt, lavender, sky, peach)
-  cobalt: '#4F6BFF',
-  lavender: '#CFC3FF',
-  sky: '#C7E2FF',
-  peach: '#FFAD96',
+  // Logo ink & quill brown accents
+  ink: '#1A1410',
+  quill: '#9B7A62',
+  quillDark: '#6E5340',
+  quillSoft: '#EAD5C0',
+  sand: '#EFE0CF',
 
   // Semantic aliases
-  primary: '#4F6BFF',
-  primaryDark: '#0E0E10',
+  primary: '#1A1410',
+  primaryDark: '#1A1410',
 
   // Typography
-  text: '#F6F4EE',
-  muted: '#8E8E98',
-  textOnLight: '#0E0E10',
-  mutedOnLight: '#52525B',
+  text: '#1A1410',
+  muted: '#7A6758',
+  textOnLight: '#1A1410',
+  mutedOnLight: '#7A6758',
+  textOnDark: '#FFF9F2',
 
-  // Hairline borders
-  border: '#26262E',
-  borderStrong: '#383842',
+  // Borders
+  border: '#E6D3BF',
+  borderStrong: '#D7BEA5',
 
-  // Frosted glass tokens
-  glassFill: 'rgba(28, 28, 34, 0.78)',
-  glassBorder: 'rgba(255, 255, 255, 0.14)',
-  glassHighlight: 'rgba(255, 255, 255, 0.28)',
-  glassActivePill: 'rgba(255, 255, 255, 0.14)',
+  // Warm frosted glass tokens
+  glassFill: 'rgba(255, 250, 244, 0.82)',
+  glassBorder: 'rgba(155, 122, 98, 0.22)',
+  glassHighlight: 'rgba(255, 255, 255, 0.9)',
+  glassActivePill: 'rgba(155, 122, 98, 0.16)',
 
-  // Chat orb & Instagram DM ring accents
-  ringCyan: '#22D3EE',
-  ringPink: '#EC4899',
-  ringYellow: '#EAB308',
-  ringPurple: '#A855F7',
-  ringBlue: '#3B82F6',
-  orbBg: '#09090B',
-  onlineDot: '#22C55E',
+  // Chat orb & status accents
+  ringCyan: '#9B7A62',
+  ringPink: '#6E5340',
+  ringYellow: '#C5A287',
+  ringPurple: '#1A1410',
+  ringBlue: '#8C6B53',
+  orbBg: '#1A1410',
+  onlineDot: '#2E7D5B',
 
   // Status
-  error: '#FF5C5C',
-  success: '#60A5FA',
+  error: '#C2413B',
+  success: '#2E7D5B',
 } as const;
 
 export const fonts = {
@@ -76,39 +78,39 @@ export const radius = {
 export const shadows = {
   soft: Platform.select<ViewStyle>({
     ios: {
-      shadowColor: '#000000',
+      shadowColor: '#6E5340',
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 14,
+      shadowOpacity: 0.08,
+      shadowRadius: 16,
     },
     android: {
-      elevation: 5,
-      shadowColor: '#000000',
+      elevation: 3,
+      shadowColor: '#6E5340',
     },
     web: {
-      shadowColor: '#000000',
+      shadowColor: '#6E5340',
       shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.3,
-      shadowRadius: 14,
+      shadowOpacity: 0.08,
+      shadowRadius: 16,
     },
     default: {},
   }) ?? {},
   tabBar: Platform.select<ViewStyle>({
     ios: {
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.25,
-      shadowRadius: 12,
+      shadowColor: '#6E5340',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.14,
+      shadowRadius: 20,
     },
     android: {
       elevation: 8,
-      shadowColor: '#000000',
+      shadowColor: '#6E5340',
     },
     web: {
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.25,
-      shadowRadius: 12,
+      shadowColor: '#6E5340',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.14,
+      shadowRadius: 20,
     },
     default: {},
   }) ?? {},

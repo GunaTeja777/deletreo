@@ -89,7 +89,7 @@ export default function ChatInboxScreen() {
                 accessibilityLabel="Saved word history"
                 onPress={() => router.push('/history')}
                 style={styles.savedBtn}>
-                <Ionicons name="bookmark-outline" size={20} color={theme.colors.white} />
+                <Ionicons name="bookmark-outline" size={20} color={theme.colors.ink} />
               </Pressable>
             </View>
 
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 34,
     letterSpacing: -0.6,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   savedBtn: {
     width: 40,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.glassBorder,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: theme.fonts.regular,
     fontSize: 15,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     paddingVertical: theme.spacing.xs,
   },
   storiesRow: {
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   storyInitial: {
     fontFamily: theme.fonts.bold,
     fontSize: 22,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   onlineDotSmall: {
     position: 'absolute',
@@ -305,12 +305,12 @@ const styles = StyleSheet.create({
   storyName: {
     fontFamily: theme.fonts.medium,
     fontSize: 12,
-    color: theme.colors.cream,
+    color: theme.colors.ink,
   },
   sectionLabel: {
     fontFamily: theme.fonts.bold,
     fontSize: 16,
-    color: theme.colors.white,
+    color: theme.colors.ink,
     paddingHorizontal: theme.spacing.lg,
     marginBottom: theme.spacing.sm,
   },
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   dmInitial: {
     fontFamily: theme.fonts.bold,
     fontSize: 20,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   onlineDot: {
     position: 'absolute',
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   dmName: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 16,
-    color: theme.colors.white,
+    color: theme.colors.ink,
   },
   dmRole: {
     fontFamily: theme.fonts.regular,
@@ -394,6 +394,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: theme.colors.cobalt,
+    backgroundColor: theme.colors.quill,
   },
 });
