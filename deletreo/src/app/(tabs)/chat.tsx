@@ -180,10 +180,7 @@ export default function ChatInboxScreen() {
               </View>
 
               <View style={styles.dmTextCol}>
-                <View style={styles.dmNameRow}>
-                  <Text style={styles.dmName}>{item.name}</Text>
-                  <Text style={styles.dmRole}>· {item.role}</Text>
-                </View>
+                <Text style={styles.dmName}>{item.name}</Text>
                 <Text style={styles.dmPreview} numberOfLines={1}>
                   {preview}
                 </Text>
@@ -361,20 +358,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  dmNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
   dmName: {
     fontFamily: theme.fonts.semiBold,
     fontSize: 16,
     color: theme.colors.ink,
-  },
-  dmRole: {
-    fontFamily: theme.fonts.regular,
-    fontSize: 13,
-    color: theme.colors.muted,
   },
   dmPreview: {
     fontFamily: theme.fonts.regular,

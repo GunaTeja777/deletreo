@@ -165,7 +165,7 @@ export default function PersonaChatScreen() {
 
           <View style={styles.headerText}>
             <Text style={styles.headerName}>{persona.name}</Text>
-            <Text style={styles.headerSub}>{persona.role} · {persona.activeStatus}</Text>
+            <Text style={styles.headerSub}>{persona.activeStatus}</Text>
           </View>
 
           <Pressable
